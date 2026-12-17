@@ -14,8 +14,9 @@ function decouper(texte) {
   let dernier = 0;
   let m;
   let n = 0;
-  const mots = (txt) => txt.split(/(\s+)/).filter((t) => t.length).forEach((t) => {
-    jetons.push(/^\s+$/.test(t) ? { espace: t } : { texte: t });
+  const mots = (txt) => txt.split(/(\n\n|\s+)/).filter((t) => t.length).forEach((t) => {
+    if (t === "\n\n") jetons.push({ paragraphe: true });
+    else jetons.push(/^\s+$/.test(t) ? { espace: " " } : { texte: t });
   });
   while ((m = re.exec(texte))) {
     mots(texte.slice(dernier, m.index));
@@ -75,6 +76,10 @@ const module = {
     container.querySelector(".odp__suite").addEventListener("click", () => this.fermerPopup());
 
     decouper(T.texte).forEach((j) => {
+      if (j.paragraphe) {
+        this.el.texte.append(document.createElement("br"), document.createElement("br"));
+        return;
+      }
       if (j.espace) return this.el.texte.append(j.espace);
       const s = document.createElement("span");
       s.className = "odp__mot";

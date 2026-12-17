@@ -12,7 +12,7 @@
 // mises à jour). Réseau d'abord garantit la dernière version dès qu'il y a
 // une connexion, et le cache ne sert que de secours hors ligne.
 
-const CACHE_VERSION = "melo-v2";
+const CACHE_VERSION = "melo-v3";
 
 // Précache : le cœur de l'app + les 4 jeux (tout est léger, pas d'assets lourds).
 const PRECACHE_URLS = [
@@ -23,6 +23,9 @@ const PRECACHE_URLS = [
   "./src/main.js",
   "./src/config.js",
   "./src/apparition.js",
+  "./src/couleur.js",
+  "./src/confettis.js",
+  "./shared/deco/fond-fete.svg",
   "./src/router.js",
   "./src/state.js",
   "./src/audio.js",
@@ -48,8 +51,8 @@ const PRECACHE_URLS = [
   "./games/02-on-dit-pas/game.css",
   "./games/03-oeil-coloriste/game.js",
   "./games/03-oeil-coloriste/game.css",
-  "./games/04-quelle-saison/game.js",
-  "./games/04-quelle-saison/game.css",
+  "./games/04-styliste/game.js",
+  "./games/04-styliste/game.css",
 ];
 
 self.addEventListener("install", (event) => {

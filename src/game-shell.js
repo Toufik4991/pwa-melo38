@@ -12,6 +12,7 @@ import loader from "./loader.js";
 import textes from "./textes.js";
 import audio from "./audio.js";
 import apparition from "./apparition.js";
+import { lancerConfettis } from "./confettis.js";
 
 const IMAGE_BRAVO = { "mots-fleches": "mf-bravo", "on-dit-pas": "odp-bravo", oeil: "oeil-bravo", saison: "saison-bravo" };
 
@@ -402,6 +403,7 @@ class InstanceJeu {
     if (victoire) {
       state.gagnerJeu(this.gameModule.id);
     }
+    if (victoire) lancerConfettis();
     apparition.montrer(this.gameModule.id, victoire ? "victoire" : "defaite", {
       imageParDefaut: IMAGE_BRAVO[this.gameModule.id],
     });

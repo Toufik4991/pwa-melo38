@@ -7,15 +7,19 @@
 .odp__page {
   flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
   margin: 0 14px calc(env(safe-area-inset-bottom) + 14px);
-  padding: 20px 18px; border-radius: 16px; background: #fff;
+  padding: 22px 20px 30px; border-radius: 16px; background: #fffdf9;
   box-shadow: 0 4px 20px rgba(42,37,33,.08);
   touch-action: pan-y;
 }
-.odp__texte { font-size: 19px; line-height: 1.75; color: var(--encre); }
-.odp__mot { border-radius: 5px; padding: 1px 0; transition: background 200ms; cursor: pointer; }
+.odp__texte {
+  font-family: var(--font-titre); font-size: 21px; line-height: 2.05;
+  word-spacing: 0.12em; letter-spacing: 0.005em; color: var(--encre);
+}
+.odp__texte br + br { display: block; content: ""; margin-top: 10px; }
+.odp__mot { border-radius: 6px; padding: 2px 1px; transition: background 200ms; cursor: pointer; }
 .odp__mot:active { background: var(--papier-2); }
 .odp__mot.rate { animation: secoue 350ms; background: #f6d5cf; }
-.odp__mot.corrige { color: var(--succes); font-weight: 700; background: color-mix(in srgb, var(--succes) 14%, white); padding: 1px 4px; }
+.odp__mot.corrige { color: var(--succes); font-weight: 700; background: #e5eee7; padding: 1px 4px; }
 .odp__mot.corrige s { color: var(--erreur); font-weight: 400; opacity: .7; }
 .odp__toast {
   position: absolute; left: 50%; top: 52px; transform: translate(-50%, -8px);
@@ -41,9 +45,9 @@
 .odp__niveau {
   align-self: flex-start; padding: 4px 10px; border-radius: var(--r-rond);
   font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-  background: color-mix(in srgb, var(--succes) 18%, white); color: var(--succes);
+  background: #e0ebe3; color: var(--succes);
 }
-.odp__niveau.difficile { background: color-mix(in srgb, var(--erreur) 15%, white); color: var(--erreur); }
+.odp__niveau.difficile { background: #f4e3e1; color: var(--erreur); }
 .odp__correction { font-size: 22px; font-family: var(--font-titre); }
 .odp__correction s { color: var(--erreur); opacity: .7; }
 .odp__correction strong { color: var(--succes); }

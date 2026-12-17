@@ -2,6 +2,7 @@
 // La couleur devient l'accent de toute l'appli (voir main.js).
 
 import state from "../state.js";
+import { appliquerCouleur } from "../couleur.js";
 import textes from "../textes.js";
 
 const T = textes.entree;
@@ -52,7 +53,7 @@ export default {
         sfx("tap");
         choisie = n;
         grille.querySelectorAll(".entree__puce").forEach((p) => p.classList.toggle("choisie", p === puce));
-        document.documentElement.style.setProperty("--accent", n.hex);
+        appliquerCouleur({ couleur: n });
         com.textContent = n.com;
         com.classList.remove("apparait");
         void com.offsetWidth;
@@ -86,11 +87,7 @@ export default {
         for (const id of timers) clearTimeout(id);
         timers.clear();
         // Choix non validé : on remet la couleur enregistrée.
-        if (!validee) {
-          const c = state.get().couleur;
-          if (c) document.documentElement.style.setProperty("--accent", c.hex);
-          else document.documentElement.style.removeProperty("--accent");
-        }
+        if (!validee) appliquerCouleur(state.get());
       },
     };
   },

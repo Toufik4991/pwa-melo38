@@ -6,6 +6,7 @@ import textes from "../textes.js";
 import config from "../config.js";
 import pwaInstall from "../pwa-install.js";
 import audio from "../audio.js";
+import { lancerConfettis } from "../confettis.js";
 
 const T = textes.hub;
 
@@ -33,7 +34,7 @@ const JEUX = [
     id: "saison",
     titre: textes.saison.titre,
     couleur: "#8C76C0",
-    icone: `<svg viewBox="0 0 40 40"><path d="M20 9a3 3 0 1 1 3 3c-1.6 0-3 .9-3 2.5V16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M20 16 4 28a2 2 0 0 0 1.2 3.6h29.6A2 2 0 0 0 36 28L20 16Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+    icone: `<svg viewBox="0 0 40 40"><path d="M20 30c-8 0-13-4-13-10S12 8 20 8s13 6 13 12-5 10-13 10Z" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="15" cy="19" rx="3" ry="4" fill="currentColor"/><ellipse cx="25" cy="19" rx="3" ry="4" fill="currentColor"/><path d="M14 9 10 3M26 9l4-6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>`,
   },
 ];
 
@@ -67,7 +68,7 @@ export default {
       <header class="hub__tete barre-haut">
         <div>
           <p class="hub__surtitre${[...T.surtitre].length <= 2 ? " emoji" : ""}">${T.surtitre}</p>
-          <h1 class="titre-ecran">${config.prenom}</h1>
+          <h1 class="titre-ecran hub__titre">${config.prenom} <span class="hub__titre-emoji">🥳</span></h1>
         </div>
         <button class="hub__menu-bouton" aria-label="${T.menu}">
           <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
@@ -172,7 +173,7 @@ export default {
         if (n < gagnes) attendre(etape, 1800);
         else {
           state.marquerCouleursVues();
-          if (n === JEUX.length) attendre(() => lancerGouttes(container), 900);
+          if (n === JEUX.length) attendre(() => lancerConfettis({ nombre: 200 }), 900);
         }
       };
       attendre(etape, 700);

@@ -12,11 +12,12 @@ import hub from "./screens/hub.js";
 import bougie from "./screens/bougie.js";
 import ending from "./screens/ending.js";
 import debug from "./debug.js";
+import { appliquerCouleur } from "./couleur.js";
 
 import jeuMotsFleches from "../games/01-mots-fleches/game.js";
 import jeuOnDitPas from "../games/02-on-dit-pas/game.js";
 import jeuOeil from "../games/03-oeil-coloriste/game.js";
-import jeuSaison from "../games/04-quelle-saison/game.js";
+import jeuSaison from "../games/04-styliste/game.js";
 
 function initialiserHauteurFiable() {
   function maj() {
@@ -31,15 +32,6 @@ function initialiserAudio() {
   audio.attacherDeblocageAuPremierTap();
   audio.setMuet(!state.get().sonActif);
   state.subscribe((s) => audio.setMuet(!s.sonActif));
-}
-
-// La couleur choisie par Melo habille toute l'appli.
-function appliquerCouleur(s) {
-  if (s.couleur && s.couleur.hex) {
-    document.documentElement.style.setProperty("--accent", s.couleur.hex);
-  } else {
-    document.documentElement.style.removeProperty("--accent");
-  }
 }
 
 function enregistrerEcrans() {

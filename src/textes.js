@@ -111,8 +111,8 @@ export default {
   apparitions: {
     "mots-fleches": {
       lancement: { image: "mf-lancement", phrases: ["Un stylo, un café, c'est parti."] },
-      rate: { image: "mf-erreur", phrases: ["Mmmh.... Relis la définition"] },
-      indice: { image: "mf-erreur", phrases: ["👀"] },
+      rate: { image: "odp-lancement", phrases: ["Mmmh.... Relis la définition"] },
+      indice: { image: "odp-lancement", phrases: ["👀"] },
       moitie: { image: "mf-bravo", phrases: ["À mi-chemin, championne."] },
     },
     "on-dit-pas": {
@@ -123,13 +123,15 @@ export default {
     },
     oeil: {
       lancement: { image: "oeil-lancement", phrases: ["Ouvre grand les yeux."] },
-      erreur: { image: "oeil-erreur", phrases: ["Lunettes, peut-être ?"] },
+      erreur: { image: "oeil-erreur", phrases: ["Lunettes, peut-être ?", "Ah ba t'es pas daltonienne toi !"] },
+      // 3e erreur = partie perdue
+      defaite: { image: "oeil-erreur", phrases: ["Ah ba t'es pas daltonienne toi !"] },
       serie: { image: "oeil-bravo", phrases: ["Œil de lynx confirmé."] },
       dernier: { image: "oeil-lancement", phrases: ["Le plus dur. Concentre-toi."] },
     },
     saison: {
-      lancement: { image: "saison-lancement", phrases: ["Cabine d'essayage ouverte !"] },
-      erreur: { image: "saison-erreur", phrases: ["Tu t'es vue avec ça ?"] },
+      lancement: { image: "saison-lancement", phrases: ["Salon de relooking intergalactique : ouvert !"] },
+      erreur: { image: "saison-erreur", phrases: ["Tu t'es vue avec ça ?", "Même un Martien ferait mieux."] },
       bon: { image: "saison-bravo", phrases: ["Validé par la coloriste."] },
     },
     tous: {
@@ -172,7 +174,7 @@ export default {
     trouvees: "fautes trouvées",
     pasLa: "Non, ce mot-là va très bien.",
     texte:
-      "Joyeux anniversaire ! [Sa] y est, c'est ton jour ! Aujourd'hui, tu [a] le droit de tout faire : rire trop fort, danser faux et manger du gâteau au petit-déjeuner. On [c'est] tous réunis pour te souhaiter une année pleine de joie. J'ai [acheter] des confettis, des ballons et assez de bonne humeur pour tenir jusqu'à l'an prochain. Le gâteau est prêt, les bougies sont allumées, et les pompiers sont prévenus, on ne sait jamais. [Quant] tu souffleras, fais un vœu, un grand ! Et si tu en veux [d'avantage], fais-en deux. Tu es [sensée] passer la plus belle journée de l'année, alors on compte sur toi. [Après qu'on soit] passés à table, on lancera la playlist et personne ne pourra nous arrêter. Et si un petit coup de blues pointe son nez, un fou rire suffira à [palier au] problème. Parce que [quelque soit] ton âge, la joie, c'est comme le gâteau : ça se partage, et il en reste toujours une part pour toi.",
+      "Joyeux anniversaire ! [Sa] y est, c'est ton jour ! Aujourd'hui, tu [a] le droit de tout faire : rire trop fort, danser faux et manger du gâteau au petit-déjeuner.\n\nOn [c'est] tous réunis pour te souhaiter une année pleine de joie. J'ai [acheter] des confettis, des ballons et assez de bonne humeur pour tenir jusqu'à l'an prochain. Le gâteau est prêt, les bougies sont allumées, et les pompiers sont prévenus, on ne sait jamais.\n\n[Quant] tu souffleras, fais un vœu, un grand ! Et si tu en veux [d'avantage], fais-en deux. Tu es [sensée] passer la plus belle journée de l'année, alors on compte sur toi.\n\n[Après qu'on soit] passés à table, on lancera la playlist et personne ne pourra nous arrêter. Et si un petit coup de blues pointe son nez, un fou rire suffira à [palier au] problème.\n\nParce que [quelque soit] ton âge, la joie, c'est comme le gâteau : ça se partage, et il en reste toujours une part pour toi.",
     fautes: [
       { correction: "Ça", niveau: "Facile", popup: "Ça y est, tu as trouvé la première ! Et ça, ça mérite des confettis." },
       { correction: "as", niveau: "Facile", popup: "« Tu as », avec un s. Comme dans « tu as le droit de tout faire » : profites-en !" },
@@ -200,28 +202,35 @@ export default {
     defaite: "Bon… l'œil fatigue un peu avec l'âge. C'est normal. On réessaie ?",
   },
 
-  // ── Jeu 4 : Quelle saison es-tu ? ─────────────────────────────────────
-  // `fichier` = image dans shared/photos/png/tenues/ ; `vaMoi` = bonne réponse.
+  // ── Jeu 4 : Styliste intergalactique ──────────────────────────────────
+  // Des extraterrestres viennent se faire relooker : il faut leur lancer la
+  // tenue de la couleur OPPOSÉE à leur peau sur le cercle chromatique.
   saison: {
-    titre: "Quelle saison es-tu ?",
-    regle: "Je t'essaie des tenues. Dis-moi franchement si la couleur te va. Il en faut 6 sur 8.",
-    ouiVa: "Ça me va",
-    nonVa: "Ça me va pas",
-    juste: "Bien vu !",
-    faux: "Euh… non.",
-    suivant: "Tenue suivante",
-    tenues: [
-      { nom: "Moutarde", fichier: "moutarde", vaMoi: true, com: "Chaude, lumineuse, ça réveille ton teint. Validé par la coloriste." },
-      { nom: "Rose fluo", fichier: "rose-fluo", vaMoi: false, com: "On n'est pas en 2007 à un concert de Tokio Hotel." },
-      { nom: "Bleu canard", fichier: "bleu-canard", vaMoi: true, com: "Profond et élégant. Tu pourrais aller à un mariage comme ça." },
-      { nom: "Gris perle", fichier: "gris-perle", vaMoi: false, com: "Ça te donne une mine de lundi matin. Un lundi de novembre." },
-      { nom: "Terracotta", fichier: "terracotta", vaMoi: true, com: "Chaleur, soleil, apéro en terrasse. Parfait." },
-      { nom: "Bleu glacier", fichier: "bleu-glacier", vaMoi: false, com: "Superbe… sur une Reine des Neiges. Toi, ça te fait le teint d'un yaourt." },
-      { nom: "Vert olive", fichier: "vert-olive", vaMoi: true, com: "Une vraie couleur de coloriste. Tu as l'œil, et le teint qui va avec." },
-      { nom: "Lavande pastel", fichier: "lavande-pastel", vaMoi: false, com: "Mignon, mais ça te délave. On dirait que t'as dormi dans le sèche-linge." },
+    titre: "Styliste intergalactique",
+    regle: "Des extraterrestres veulent un relooking ! Lance-leur la couleur opposée à leur peau (vert ↔ rouge, bleu ↔ orange, violet ↔ jaune). Vite, ils s'impatientent ! 12 clients, 3 ratés permis.",
+    habilles: "clients relookés",
+    // `oppose` = la bonne tenue pour cette couleur de peau
+    couleurs: {
+      vert: { hex: "#5DBB63", oppose: "rouge" },
+      rouge: { hex: "#E04B4B", oppose: "vert" },
+      bleu: { hex: "#3D7BD9", oppose: "orange" },
+      orange: { hex: "#F28C28", oppose: "bleu" },
+      violet: { hex: "#8E5BC9", oppose: "jaune" },
+      jaune: { hex: "#F2C531", oppose: "violet" },
+    },
+    arrivee: [
+      "Bip boop, relooke-moi !",
+      "Je viens de Mars, j'ai rien à me mettre.",
+      "Un look pour ce soir ? Vite !",
+      "On m'a dit que t'étais la meilleure.",
+      "Ma mère dit que je m'habille comme un astéroïde.",
+      "Soirée sur Saturne. Au secours.",
     ],
-    victoire: "Diagnostic posé : tu connais ton teint par cœur. La coloriste, c'est toi.",
-    defaite: "Bon, tu t'es habillée dans le noir ce matin ? On réessaie.",
+    reussi: ["Trop stylé !", "Je me sens pousser des antennes !", "Merci la coloriste !", "Waouh, intergalactique !"],
+    rate: ["Beurk.", "C'est pire qu'avant !", "Je repars sur Pluton.", "T'es sûre de toi ?"],
+    parti: "Trop lent… il est reparti en soucoupe.",
+    victoire: "12 extraterrestres relookés. La galaxie entière veut ton numéro.",
+    defaite: "Trois clients mécontents… La galaxie va parler de toi. On réessaie ?",
   },
 
   debug: {
