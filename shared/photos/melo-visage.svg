@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+  <!-- Visage provisoire, fond transparent. Remplace par un PNG détouré de Melo (voir src/config.js) -->
+  <rect x="122" y="250" width="56" height="150" rx="24" fill="#e9b893"/>
+  <path d="M52 200c0-110 44-170 98-170s98 60 98 170c0 50-12 100-26 120l-24-120H102l-24 120c-14-20-26-70-26-120z" fill="#5a3826"/>
+  <ellipse cx="150" cy="190" rx="78" ry="96" fill="#f1c5a2"/>
+  <path d="M72 160c26-56 128-74 160-12-40-20-96-26-160 12z" fill="#5a3826"/>
+  <circle cx="120" cy="190" r="8" fill="#2a2521"/><circle cx="180" cy="190" r="8" fill="#2a2521"/>
+  <path d="M124 240q26 20 52 0" stroke="#a5473a" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="100" cy="220" r="13" fill="#e89a8a" opacity=".55"/><circle cx="200" cy="220" r="13" fill="#e89a8a" opacity=".55"/>
+</svg>

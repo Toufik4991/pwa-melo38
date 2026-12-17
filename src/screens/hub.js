@@ -1,0 +1,262 @@
+// Hub : sa photo en noir et blanc qui se colore à chaque jeu gagné,
+// l'âge qui monte de 34 à 38, et le nuancier qui se remplit.
+
+import state from "../state.js";
+import textes from "../textes.js";
+import config from "../config.js";
+import pwaInstall from "../pwa-install.js";
+import audio from "../audio.js";
+
+const T = textes.hub;
+
+// Ordre d'affichage + couleur de la pastille gagnée pour chaque jeu.
+const JEUX = [
+  {
+    id: "mots-fleches",
+    titre: textes.motsFleches.titreCorrige,
+    couleur: "#E2A93B",
+    icone: `<svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M5 15h30M5 25h30M15 5v30M25 5v30" stroke="currentColor" stroke-width="2"/><path d="M8 10h4m-1.5-2 2 2-2 2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+  },
+  {
+    id: "on-dit-pas",
+    titre: textes.onDitPas.titre,
+    couleur: "#C4673F",
+    icone: `<svg viewBox="0 0 40 40"><path d="M6 8h28a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H17l-7 6v-6H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 19h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M10 15l20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>`,
+  },
+  {
+    id: "oeil",
+    titre: textes.oeil.titre,
+    couleur: "#1F6F78",
+    icone: `<svg viewBox="0 0 40 40"><path d="M3 20s6-11 17-11 17 11 17 11-6 11-17 11S3 20 3 20Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>`,
+  },
+  {
+    id: "saison",
+    titre: textes.saison.titre,
+    couleur: "#8C76C0",
+    icone: `<svg viewBox="0 0 40 40"><path d="M20 9a3 3 0 1 1 3 3c-1.6 0-3 .9-3 2.5V16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M20 16 4 28a2 2 0 0 0 1.2 3.6h29.6A2 2 0 0 0 36 28L20 16Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+  },
+];
+
+function sfx(nom) {
+  import("../sfx.js").then((m) => m.default.play(nom)).catch(() => {});
+}
+
+// 0 jeu → noir et blanc ; 4 jeux → pleine couleur.
+function filtrePhoto(n) {
+  const g = 1 - n / JEUX.length;
+  return `grayscale(${g}) contrast(${1.05 - g * 0.05})`;
+}
+
+export default {
+  mount(container, router) {
+    container.classList.add("ecran-hub");
+    audio.jouerMusiqueEcran("hub");
+
+    const timers = new Set();
+    const attendre = (fn, ms) => {
+      const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
+      timers.add(id);
+    };
+
+    const s = state.get();
+    const gagnes = state.nbGagnes();
+    const dejaVues = s.couleursVues;
+    const affiche = dejaVues; // ce qu'on montre avant l'animation
+
+    container.innerHTML = `
+      <header class="hub__tete barre-haut">
+        <div>
+          <p class="hub__surtitre">${T.surtitre}</p>
+          <h1 class="titre-ecran">${config.prenom}</h1>
+        </div>
+        <button class="hub__menu-bouton" aria-label="${T.menu}">
+          <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
+        </button>
+      </header>
+
+      <section class="hub__portrait">
+        <div class="hub__cadre">
+          <img class="hub__photo" src="${config.photos.hub}" alt="${config.prenom}" draggable="false" />
+        </div>
+        <div class="hub__age" aria-live="polite">
+          <span class="hub__age-nombre">${config.ageDepart + affiche}</span>
+          <span class="hub__age-unite">${T.ans}</span>
+        </div>
+      </section>
+
+      <p class="hub__consigne"></p>
+
+      <section class="hub__nuancier" aria-label="${T.nuancier}">
+        ${JEUX.map((j) => `<span class="hub__pastille" style="--c:${j.couleur}" data-id="${j.id}"></span>`).join("")}
+      </section>
+
+      <section class="hub__jeux">
+        ${JEUX.map(
+          (j) => `
+          <button class="hub__jeu" data-id="${j.id}" style="--c:${j.couleur}">
+            <span class="hub__jeu-icone">${j.icone}</span>
+            <span class="hub__jeu-titre">${j.titre}</span>
+            <span class="hub__jeu-etat">✓ ${T.gagne}</span>
+          </button>`
+        ).join("")}
+      </section>
+
+      <div class="hub__bas barre-bas">
+        <button class="bouton-principal hub__bougie glow-respire" hidden>🕯️ ${T.boutonBougie}</button>
+      </div>
+    `;
+
+    const photo = container.querySelector(".hub__photo");
+    const ageNombre = container.querySelector(".hub__age-nombre");
+    const consigne = container.querySelector(".hub__consigne");
+    const boutonBougie = container.querySelector(".hub__bougie");
+
+    // Photo manquante : on remplace par un rond neutre plutôt qu'une icône cassée.
+    photo.addEventListener("error", () => photo.classList.add("absente"), { once: true });
+
+    function majConsigne(n) {
+      consigne.textContent = n === 0 ? T.consigneDebut : n < JEUX.length ? T.consigneMilieu : T.consigneFin;
+    }
+
+    const ordre = s.ordreGains;
+
+    function majVisuel(n, { anime = false } = {}) {
+      photo.style.transition = anime ? "filter 1600ms ease-in-out" : "none";
+      photo.style.filter = filtrePhoto(n);
+      const visibles = ordre.slice(0, n);
+      container.querySelectorAll(".hub__pastille").forEach((p) => {
+        p.classList.toggle("pleine", visibles.includes(p.dataset.id));
+      });
+      majConsigne(n);
+      boutonBougie.hidden = n < JEUX.length;
+    }
+
+    container.querySelectorAll(".hub__jeu").forEach((b) => {
+      b.classList.toggle("gagne", state.estGagne(b.dataset.id));
+      b.addEventListener("click", () => {
+        sfx("clic");
+        router.go(b.dataset.id);
+      });
+    });
+
+    majVisuel(affiche);
+
+    // ── Animation « +1 couleur · +1 an » pour chaque nouveau gain ──
+    if (gagnes > dejaVues) {
+      let n = dejaVues;
+      const etape = () => {
+        n += 1;
+        sfx("bol-gagne");
+        majVisuel(n, { anime: true });
+        const pastille = container.querySelector(`.hub__pastille[data-id="${ordre[n - 1]}"]`);
+        if (pastille) pastille.classList.add("tombe");
+        ageNombre.classList.remove("saute");
+        void ageNombre.offsetWidth;
+        ageNombre.textContent = config.ageDepart + n;
+        ageNombre.classList.add("saute");
+        if (n < gagnes) attendre(etape, 1800);
+        else {
+          state.marquerCouleursVues();
+          if (n === JEUX.length) attendre(() => lancerGouttes(container), 900);
+        }
+      };
+      attendre(etape, 700);
+    }
+
+    boutonBougie.addEventListener("click", () => {
+      sfx("clic");
+      router.go("bougie");
+    });
+
+    // ── Menu d'options ──
+    const menuBouton = container.querySelector(".hub__menu-bouton");
+    menuBouton.addEventListener("click", () => {
+      sfx("clic");
+      ouvrirMenu(container, router);
+    });
+
+    return {
+      destroy() {
+        for (const id of timers) clearTimeout(id);
+        timers.clear();
+        // Si on quitte en pleine animation, on considère les gains comme vus.
+        state.marquerCouleursVues();
+      },
+    };
+  },
+};
+
+function lancerGouttes(container) {
+  const zone = document.createElement("div");
+  zone.className = "hub__gouttes";
+  const couleurs = [...JEUX.map((j) => j.couleur), getComputedStyle(document.documentElement).getPropertyValue("--accent")];
+  for (let i = 0; i < 28; i++) {
+    const g = document.createElement("span");
+    g.style.left = `${Math.random() * 100}%`;
+    g.style.background = couleurs[i % couleurs.length];
+    g.style.animationDelay = `${Math.random() * 900}ms`;
+    g.style.setProperty("--taille", `${8 + Math.random() * 12}px`);
+    zone.appendChild(g);
+  }
+  container.appendChild(zone);
+  setTimeout(() => zone.remove(), 4000);
+}
+
+function ouvrirMenu(container, router) {
+  const voile = document.createElement("div");
+  voile.className = "feuille-voile";
+  const feuille = document.createElement("div");
+  feuille.className = "feuille barre-bas";
+  voile.appendChild(feuille);
+
+  const fermer = () => voile.remove();
+  voile.addEventListener("click", (e) => { if (e.target === voile) fermer(); });
+
+  const ajouter = (texte, fn, classe = "bouton-secondaire") => {
+    const b = document.createElement("button");
+    b.className = classe;
+    b.textContent = texte;
+    b.addEventListener("click", () => { sfx("clic"); fn(b); });
+    feuille.appendChild(b);
+    return b;
+  };
+
+  const majSon = (b) => (b.textContent = state.get().sonActif ? `🔊 ${T.sonActive}` : `🔇 ${T.sonCoupe}`);
+  const bSon = ajouter("", (b) => { state.setSonActif(!state.get().sonActif); majSon(b); });
+  majSon(bSon);
+
+  ajouter(`🎨 ${T.changerCouleur}`, () => { fermer(); router.go("entree"); });
+
+  if (pwaInstall.peutProposerInstallation()) {
+    ajouter(`📲 ${T.installer}`, async (b) => {
+      const r = await pwaInstall.proposerInstallation();
+      if (r === "instructions-ios") {
+        const p = document.createElement("p");
+        p.className = "legende";
+        p.style.textAlign = "center";
+        p.textContent = T.instructionsIOS;
+        b.after(p);
+      }
+    });
+  }
+
+  ajouter(`↺ ${T.reinitialiser}`, (b) => {
+    const p = document.createElement("p");
+    p.className = "legende";
+    p.style.textAlign = "center";
+    p.textContent = T.confirmationReset;
+    const oui = document.createElement("button");
+    oui.className = "bouton-principal";
+    oui.style.background = "var(--erreur)";
+    oui.textContent = T.confirmerReset;
+    oui.addEventListener("click", () => {
+      state.reinitialiser();
+      fermer();
+      router.go("entree");
+    });
+    b.replaceWith(p, oui);
+  });
+
+  ajouter(T.fermer, fermer, "bouton-principal");
+  container.appendChild(voile);
+}

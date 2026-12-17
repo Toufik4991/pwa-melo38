@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Dossier source de tri (brief "Rangement, normalisation et mise à jour") —
+# jamais livré, ses fichiers utiles sont déjà copiés à leur place.
+A TRIER/

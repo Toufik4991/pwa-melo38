@@ -1,0 +1,173 @@
+/* Règles de mise en page mobile — s'appliquent à TOUS les écrans, doc 09 §7 */
+
+html,
+body {
+  width: 100%;
+  overflow: hidden;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  /* 1. Hauteur d'écran fiable : jamais 100vh (inclut la barre d'URL) */
+  height: 100dvh;
+  height: calc(var(--vh, 1vh) * 100);
+}
+
+.ecran {
+  position: absolute;
+  inset: 0;
+  height: 100dvh;
+  height: calc(var(--vh, 1vh) * 100);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.barre-haut {
+  padding-top: env(safe-area-inset-top);
+}
+
+.barre-bas {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.zone-jeu {
+  touch-action: none;
+}
+
+/* ── Barre de navigation des jeux — doc 00 §5 ── */
+
+.game-shell {
+  position: relative;
+  height: 100dvh;
+  height: calc(var(--vh, 1vh) * 100);
+  display: flex;
+  flex-direction: column;
+}
+
+.game-shell__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-s);
+  height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--esp-m) 0;
+  background: rgba(250, 243, 232, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.game-shell__nav-side {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-s);
+}
+
+.game-shell__titre {
+  font-size: 17px;
+  font-weight: 600;
+  flex: 1;
+  text-align: center;
+}
+
+.game-shell__bouton {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nuit);
+}
+
+.game-shell__bouton svg {
+  width: 24px;
+  height: 24px;
+}
+
+.game-shell__contenu {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+}
+
+/* ── Overlay de pause ── */
+
+.overlay-pause {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(46, 58, 78, 0.6);
+  animation: overlay-apparait 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes overlay-apparait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.overlay-pause__carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-m);
+  width: min(320px, 80%);
+}
+
+.overlay-pause__compte {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--creme);
+  text-align: center;
+}
+
+/* ── Écran de rotation — overlay persistant, indépendant du routeur ── */
+
+#ecran-rotate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-m);
+  background: var(--fond);
+  text-align: center;
+  padding: var(--esp-l);
+}
+
+#ecran-rotate.visible {
+  display: flex;
+}
+
+#ecran-rotate .rotate-icone {
+  font-size: 48px;
+}
+
+/* ── Écran d'erreur ── */
+
+.ecran-erreur {
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-l);
+  padding: var(--esp-l);
+  background: var(--fond);
+  text-align: center;
+}
+
+.ecran-erreur__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-s);
+  width: min(320px, 100%);
+}

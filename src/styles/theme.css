@@ -1,0 +1,178 @@
+/* Police des titres embarquée (Fraunces, licence OFL) : marche hors ligne. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("../../shared/fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Palette « atelier de coloriste » : papier, encre, et UNE couleur d'accent
+   choisie par Melo à l'entrée (--accent, réglée par main.js). */
+
+:root {
+  --papier: #faf6f0;
+  --papier-2: #f1ebe2;
+  --encre: #2a2521;
+  --encre-douce: #6f655c;
+  --trait: #e2d9cc;
+  --or: #e8b44a;
+
+  --accent: #c4673f;
+  --accent-clair: color-mix(in srgb, var(--accent) 18%, var(--papier));
+  --accent-fonce: color-mix(in srgb, var(--accent) 75%, black);
+
+  /* Alias attendus par le moteur repris du projet Emeline (shell.css, game-shell) */
+  --creme: var(--papier);
+  --nuit: var(--encre);
+  --terracotta: var(--accent);
+  --fond: var(--papier);
+  --texte: var(--encre);
+  --texte-doux: var(--encre-douce);
+  --erreur: #b9483c;
+  --succes: #4e8a5c;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-titre: "Fraunces", "Iowan Old Style", Georgia, serif;
+
+  --r-petit: 8px;
+  --r-moyen: 16px;
+  --r-grand: 24px;
+  --r-rond: 999px;
+
+  --esp-xs: 4px;
+  --esp-s: 8px;
+  --esp-m: 16px;
+  --esp-l: 24px;
+  --esp-xl: 40px;
+
+  --vh: 1vh;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--texte);
+  background: var(--fond);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+h1,
+.titre-ecran {
+  font-family: var(--font-titre);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+h2,
+.sous-titre {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.legende {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--encre-douce);
+}
+
+.micro-texte {
+  font-size: 12px;
+}
+
+.bouton-principal,
+.bouton-secondaire {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: var(--r-rond);
+  font-size: 17px;
+  font-weight: 600;
+  transition: transform 100ms ease-out, background-color 300ms;
+}
+
+.bouton-principal:active,
+.bouton-secondaire:active {
+  transform: scale(0.96);
+}
+
+.bouton-principal {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.bouton-principal:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+.bouton-secondaire {
+  background: transparent;
+  border: 1.5px solid var(--encre);
+  color: var(--encre);
+}
+
+.carte {
+  background: #fff;
+  border-radius: var(--r-moyen);
+  box-shadow: 0 4px 20px rgba(42, 37, 33, 0.1);
+  padding: var(--esp-l);
+}
+
+.gain-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--r-rond);
+  background: var(--accent-clair);
+  color: var(--accent-fonce);
+  font-weight: 700;
+}
+
+@keyframes respire {
+  0%,
+  100% {
+    box-shadow: 0 0 18px 2px color-mix(in srgb, var(--or) 45%, transparent);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 36px 10px color-mix(in srgb, var(--or) 70%, transparent);
+    transform: scale(1.03);
+  }
+}
+
+.glow-respire {
+  animation: respire 2000ms ease-in-out infinite;
+}
+
+@keyframes secoue {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.secoue {
+  animation: secoue 350ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-respire,
+  .secoue {
+    animation: none;
+  }
+}
