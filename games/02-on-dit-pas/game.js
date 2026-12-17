@@ -1,36 +1,29 @@
-// Jeu 2 — On dit pas comme ça ! Pour chaque bulle : taper la faute, puis
-// choisir la bonne correction. 3 vies sur les 10 phrases.
+// Jeu 2 — On dit pas comme ça ! Un texte d'anniversaire truffé de 10 fautes.
+// Elle tape sur chaque faute : le mot se corrige et un pop-up explique la
+// règle. Taper un mot correct coûte une vie (5 erreurs permises).
 
 import textes from "../../src/textes.js";
 
 const T = textes.onDitPas;
-const VIES = 3;
+const VIES = 5;
 
-function decouper(phrase) {
-  // "[faute]" = un seul jeton fautif ; le reste, un jeton par mot.
+// Découpe le texte en jetons : un par mot, et un seul pour chaque [faute].
+function decouper(texte) {
   const jetons = [];
-  const re = /\[([^\]]+)\]/;
-  const m = phrase.match(re);
-  const avant = m ? phrase.slice(0, m.index) : phrase;
-  const apres = m ? phrase.slice(m.index + m[0].length) : "";
-  const mots = (txt) => txt.split(/\s+/).filter(Boolean).map((t) => ({ texte: t, faute: false }));
-  jetons.push(...mots(avant));
-  if (m) {
-    // ponctuation collée juste après la faute (", ." …) : on la garde à part
-    const ponct = apres.match(/^[,.;:!?…]+/);
-    jetons.push({ texte: m[1], faute: true, colle: ponct ? ponct[0] : "" });
-    jetons.push(...mots(ponct ? apres.slice(ponct[0].length) : apres));
+  const re = /\[([^\]]+)\]/g;
+  let dernier = 0;
+  let m;
+  let n = 0;
+  const mots = (txt) => txt.split(/(\s+)/).filter((t) => t.length).forEach((t) => {
+    jetons.push(/^\s+$/.test(t) ? { espace: t } : { texte: t });
+  });
+  while ((m = re.exec(texte))) {
+    mots(texte.slice(dernier, m.index));
+    jetons.push({ texte: m[1], faute: n++ });
+    dernier = m.index + m[0].length;
   }
+  mots(texte.slice(dernier));
   return jetons;
-}
-
-function melanger(tab) {
-  const t = [...tab];
-  for (let i = t.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [t[i], t[j]] = [t[j], t[i]];
-  }
-  return t;
 }
 
 const module = {
@@ -46,30 +39,51 @@ const module = {
     this.timers = new Set();
     this.enPause = false;
     this.fini = false;
-    this.index = 0;
     this.vies = VIES;
+    this.trouvees = new Set();
+    this.serie = 0;
+    this.popupOuvert = false;
+    this.moitieDite = false;
+
     container.innerHTML = `
       <div class="odp">
         <div class="odp__haut">
-          <span class="odp__progression"></span>
+          <span class="odp__compte"></span>
           <span class="odp__vies"></span>
         </div>
-        <div class="odp__scene">
-          <div class="odp__bulle"><p class="odp__phrase"></p></div>
-          <p class="odp__etape"></p>
-          <p class="odp__toast" aria-live="polite"></p>
+        <div class="odp__page"><p class="odp__texte"></p></div>
+        <p class="odp__toast" aria-live="polite"></p>
+        <div class="odp__popup" hidden>
+          <div class="odp__popup-carte">
+            <span class="odp__niveau"></span>
+            <p class="odp__correction"></p>
+            <p class="odp__explication"></p>
+            <button class="bouton-principal odp__suite">${T.suite}</button>
+          </div>
         </div>
-        <div class="odp__actions barre-bas"></div>
       </div>`;
     this.el = {
-      progression: container.querySelector(".odp__progression"),
+      compte: container.querySelector(".odp__compte"),
       vies: container.querySelector(".odp__vies"),
-      bulle: container.querySelector(".odp__bulle"),
-      phrase: container.querySelector(".odp__phrase"),
-      etape: container.querySelector(".odp__etape"),
+      texte: container.querySelector(".odp__texte"),
       toast: container.querySelector(".odp__toast"),
-      actions: container.querySelector(".odp__actions"),
+      popup: container.querySelector(".odp__popup"),
+      niveau: container.querySelector(".odp__niveau"),
+      correction: container.querySelector(".odp__correction"),
+      explication: container.querySelector(".odp__explication"),
     };
+    container.querySelector(".odp__suite").addEventListener("click", () => this.fermerPopup());
+
+    decouper(T.texte).forEach((j) => {
+      if (j.espace) return this.el.texte.append(j.espace);
+      const s = document.createElement("span");
+      s.className = "odp__mot";
+      s.textContent = j.texte;
+      if (j.faute !== undefined) s.dataset.faute = j.faute;
+      s.addEventListener("click", () => this.taper(s, j));
+      this.el.texte.append(s);
+    });
+    this.majHaut();
   },
 
   minuteur(fn, ms) {
@@ -78,120 +92,75 @@ const module = {
   },
 
   start() {
-    this.afficherPhrase();
+    this.minuteur(() => this.api.apparition("lancement"), 400);
   },
 
   majHaut() {
-    this.el.progression.textContent = `${Math.min(this.index + 1, T.phrases.length)} / ${T.phrases.length}`;
+    this.el.compte.textContent = `${this.trouvees.size} / ${T.fautes.length} ${T.trouvees}`;
     this.el.vies.textContent = "♥".repeat(this.vies) + "♡".repeat(VIES - this.vies);
   },
 
-  toast(texte, type = "") {
+  taper(span, jeton) {
+    if (this.enPause || this.fini || this.popupOuvert) return;
+    if (jeton.faute === undefined) {
+      if (span.classList.contains("corrige")) return;
+      this.api.playSound("erreur");
+      span.classList.remove("rate");
+      void span.offsetWidth;
+      span.classList.add("rate");
+      this.toast(T.pasLa);
+      this.serie = 0;
+      this.vies -= 1;
+      this.majHaut();
+      if (this.vies <= 0) {
+        this.fini = true;
+        this.minuteur(() => this.api.lose({ texte: T.defaite }), 800);
+      } else {
+        this.api.apparition("erreur");
+      }
+      return;
+    }
+    if (this.trouvees.has(jeton.faute)) return;
+    const f = T.fautes[jeton.faute];
+    this.trouvees.add(jeton.faute);
+    this.serie += 1;
+    this.api.playSound("victoire");
+    span.classList.add("corrige");
+    span.innerHTML = `<s>${span.textContent}</s> ${f.correction}`;
+    this.majHaut();
+    this.el.niveau.textContent = f.niveau;
+    this.el.niveau.className = `odp__niveau ${f.niveau.toLowerCase().startsWith("diff") ? "difficile" : ""}`;
+    this.el.correction.innerHTML = `<s>${jeton.texte}</s> → <strong>${f.correction}</strong>`;
+    this.el.explication.textContent = f.popup;
+    this.api.cacherApparition();
+    this.el.popup.hidden = false;
+    this.popupOuvert = true;
+  },
+
+  fermerPopup() {
+    if (!this.popupOuvert) return;
+    this.api.playSound("clic");
+    this.el.popup.hidden = true;
+    this.popupOuvert = false;
+    if (this.trouvees.size >= T.fautes.length) {
+      this.fini = true;
+      this.api.win({ texte: T.victoire });
+      return;
+    }
+    if (!this.moitieDite && this.trouvees.size >= T.fautes.length / 2) {
+      this.moitieDite = true;
+      this.api.apparition("moitie");
+    } else if (this.serie > 0 && this.serie % 3 === 0) {
+      this.api.apparition("serie");
+    }
+  },
+
+  toast(texte) {
     const t = this.el.toast;
     t.textContent = texte;
-    t.className = `odp__toast visible ${type}`;
-  },
-
-  perdreVie() {
-    this.api.playSound("erreur");
-    this.vies -= 1;
-    this.majHaut();
-    this.el.vies.classList.remove("secoue");
-    void this.el.vies.offsetWidth;
-    this.el.vies.classList.add("secoue");
-    if (this.vies <= 0) {
-      this.fini = true;
-      this.minuteur(() => this.api.lose({ texte: T.defaite }), 900);
-      return true;
-    }
-    return false;
-  },
-
-  afficherPhrase() {
-    const p = T.phrases[this.index];
-    this.majHaut();
-    this.el.toast.className = "odp__toast";
-    this.el.etape.textContent = T.etape1;
-    this.el.actions.innerHTML = "";
-    this.el.phrase.innerHTML = "";
-    this.el.bulle.classList.remove("arrive");
-    void this.el.bulle.offsetWidth;
-    this.el.bulle.classList.add("arrive");
-    this.etape = 1;
-
-    decouper(p.phrase).forEach((j) => {
-      const b = document.createElement("button");
-      b.className = "odp__jeton";
-      b.textContent = j.texte;
-      if (j.faute) this.jetonFaute = b;
-      b.addEventListener("click", () => {
-        if (this.enPause || this.fini || this.etape !== 1) return;
-        if (j.faute) {
-          this.api.playSound("touche");
-          b.classList.add("trouve");
-          this.etape = 2;
-          this.el.toast.className = "odp__toast";
-          this.afficherChoix(p);
-        } else {
-          b.classList.remove("rate");
-          void b.offsetWidth;
-          b.classList.add("rate");
-          this.toast(T.pasLa, "erreur");
-          this.perdreVie();
-        }
-      });
-      this.el.phrase.append(b);
-      if (j.colle) this.el.phrase.append(j.colle);
-      this.el.phrase.append(" ");
-    });
-  },
-
-  afficherChoix(p) {
-    this.el.etape.textContent = T.etape2;
-    this.el.actions.innerHTML = "";
-    const bonne = p.choix[0];
-    melanger(p.choix).forEach((choix) => {
-      const b = document.createElement("button");
-      b.className = "odp__choix";
-      b.textContent = choix;
-      b.addEventListener("click", () => {
-        if (this.enPause || this.fini || this.etape !== 2) return;
-        if (choix === bonne) {
-          this.api.playSound("victoire");
-          this.etape = 3;
-          this.jetonFaute.textContent = bonne;
-          this.jetonFaute.classList.replace("trouve", "corrige");
-          this.toast(p.com, "succes");
-          this.el.etape.textContent = "";
-          this.afficherSuivant();
-        } else {
-          b.disabled = true;
-          b.classList.add("faux");
-          this.toast(T.mauvaiseCorrection, "erreur");
-          this.perdreVie();
-        }
-      });
-      this.el.actions.appendChild(b);
-    });
-  },
-
-  afficherSuivant() {
-    this.el.actions.innerHTML = "";
-    const b = document.createElement("button");
-    b.className = "bouton-principal";
-    b.textContent = this.index === T.phrases.length - 1 ? "🎉" : T.suivant;
-    b.addEventListener("click", () => {
-      if (this.enPause || this.fini) return;
-      this.api.playSound("clic");
-      this.index += 1;
-      if (this.index >= T.phrases.length) {
-        this.fini = true;
-        this.api.win({ texte: T.victoire });
-      } else {
-        this.afficherPhrase();
-      }
-    });
-    this.el.actions.appendChild(b);
+    t.classList.remove("visible");
+    void t.offsetWidth;
+    t.classList.add("visible");
   },
 
   pause() { this.enPause = true; },

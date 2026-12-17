@@ -13,7 +13,7 @@ const module = {
   title: T.titre,
   cssPath: "games/04-quelle-saison/game.css",
   regleEnUnePhrase: T.regle,
-  assets: [config.photos.visage],
+  assets: T.tenues.map((t) => `${config.photos.dossierTenues}/${t.fichier}.${config.photos.ext}`),
 
   init(container, api) {
     this.api = api;
@@ -33,18 +33,9 @@ const module = {
         </div>
         <div class="ss__miroir-zone">
           <div class="ss__miroir">
-            <svg class="ss__decor" viewBox="0 0 300 380" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-              <defs><clipPath id="ss-ovale"><ellipse cx="150" cy="190" rx="138" ry="178"/></clipPath></defs>
-              <g clip-path="url(#ss-ovale)">
-                <rect width="300" height="380" fill="#f3ede4"/>
-                <image class="ss__visage" href="${config.photos.visage}" x="70" y="40" width="160" height="245" preserveAspectRatio="xMidYMax meet"/>
-                <path class="ss__tenue" d="M40 380 C40 300 70 270 112 258 L134 252 L150 290 L166 252 L188 258 C230 270 260 300 260 380 Z"/>
-                <path class="ss__tenue-ombre" d="M134 252 L150 290 L166 252 L160 250 L150 272 L140 250 Z" />
-                <path class="ss__pli" d="M92 300 C96 330 94 356 90 380 M208 300 C204 330 206 356 210 380" />
-              </g>
-              <ellipse cx="150" cy="190" rx="138" ry="178" fill="none" stroke="#c9a46a" stroke-width="10"/>
-              <ellipse cx="150" cy="190" rx="131" ry="171" fill="none" stroke="#e6cf9f" stroke-width="2"/>
-            </svg>
+            <div class="ss__glace">
+              <img class="ss__tenue-img" alt="" draggable="false" />
+            </div>
             <span class="ss__etiquette"></span>
           </div>
         </div>
@@ -58,8 +49,7 @@ const module = {
     this.el = {
       progression: container.querySelector(".ss__progression"),
       score: container.querySelector(".ss__score"),
-      tenue: container.querySelector(".ss__tenue"),
-      ombre: container.querySelector(".ss__tenue-ombre"),
+      img: container.querySelector(".ss__tenue-img"),
       etiquette: container.querySelector(".ss__etiquette"),
       retour: container.querySelector(".ss__retour"),
       verdict: container.querySelector(".ss__verdict"),
@@ -74,7 +64,9 @@ const module = {
   },
 
   start() {
+    this.nbJustes = 0;
     this.afficherTenue();
+    this.minuteur(() => this.api.apparition("lancement"), 400);
   },
 
   majHaut() {
@@ -86,8 +78,11 @@ const module = {
     const t = T.tenues[this.index];
     this.repondu = false;
     this.majHaut();
-    this.el.tenue.style.fill = t.hex;
-    this.el.ombre.style.fill = t.hex;
+    this.el.img.src = `${config.photos.dossierTenues}/${t.fichier}.${config.photos.ext}`;
+    this.el.img.alt = `Melo en ${t.nom}`;
+    this.el.img.classList.remove("change");
+    void this.el.img.offsetWidth;
+    this.el.img.classList.add("change");
     this.el.etiquette.textContent = t.nom;
     this.el.etiquette.classList.remove("arrive");
     void this.el.etiquette.offsetWidth;
@@ -115,6 +110,8 @@ const module = {
     const juste = vaMoi === t.vaMoi;
     if (juste) this.score += 1;
     this.api.playSound(juste ? "touche" : "erreur");
+    if (!juste) this.api.apparition("erreur");
+    else if (this.score === 1 || this.score % 3 === 0) this.api.apparition("bon");
     this.majHaut();
     this.el.verdict.textContent = juste ? T.juste : T.faux;
     this.el.com.textContent = t.com;

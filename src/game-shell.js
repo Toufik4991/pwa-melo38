@@ -11,6 +11,9 @@ import state from "./state.js";
 import loader from "./loader.js";
 import textes from "./textes.js";
 import audio from "./audio.js";
+import apparition from "./apparition.js";
+
+const IMAGE_BRAVO = { "mots-fleches": "mf-bravo", "on-dit-pas": "odp-bravo", oeil: "oeil-bravo", saison: "saison-bravo" };
 
 const DUREE_COMPTE_A_REBOURS = 3;
 
@@ -66,6 +69,10 @@ class InstanceJeu {
       lose: (payload) => this.gererFin(false, payload),
       playSound: (nom) => jouerSonSiDisponible(nom),
       quit: () => this.routerApi.goHub(),
+      apparition: (moment) => {
+        if (!this.detruit) apparition.montrer(this.gameModule.id, moment);
+      },
+      cacherApparition: () => apparition.cacher(),
     };
 
     this._onVisibilityChange = () => {
@@ -395,6 +402,9 @@ class InstanceJeu {
     if (victoire) {
       state.gagnerJeu(this.gameModule.id);
     }
+    apparition.montrer(this.gameModule.id, victoire ? "victoire" : "defaite", {
+      imageParDefaut: IMAGE_BRAVO[this.gameModule.id],
+    });
 
     this.zoneContenu.innerHTML = "";
     const bloc = document.createElement("div");
@@ -445,6 +455,7 @@ class InstanceJeu {
 
   destroy() {
     this.detruit = true;
+    apparition.cacher();
 
     audio.arreterMusique();
 

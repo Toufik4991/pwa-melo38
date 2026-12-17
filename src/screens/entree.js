@@ -3,7 +3,6 @@
 
 import state from "../state.js";
 import textes from "../textes.js";
-import config from "../config.js";
 
 const T = textes.entree;
 
@@ -77,9 +76,7 @@ export default {
       const r = valider.getBoundingClientRect();
       eclabousse.style.setProperty("--x", `${r.left + r.width / 2}px`);
       eclabousse.style.setProperty("--y", `${r.top + r.height / 2}px`);
-      const age = config.ageDepart + state.nbGagnes();
-      const sousTitre = age < config.ageFinal ? `${age} ans… pour l'instant` : `${age} ans, en pleine couleur`;
-      eclabousse.innerHTML = `<span>${config.prenom}<br><small>${sousTitre}</small></span>`;
+      eclabousse.innerHTML = `<span>${T.eclaboussureTitre}<br><small>${T.eclaboussureSous}</small></span>`;
       eclabousse.classList.add("actif");
       attendre(() => router.go("hub"), 1900);
     });

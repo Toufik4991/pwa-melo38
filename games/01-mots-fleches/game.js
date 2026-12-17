@@ -13,24 +13,33 @@ function normaliser(s) {
 
 function construireGrille() {
   const mystere = normaliser(T.mystere);
-  const lignes = T.mots.map((m, i) => {
-    const mot = normaliser(m.mot);
-    let idx = mot.indexOf(mystere[i]);
-    if (idx < 0) {
-      console.warn(`[mots-fleches] "${mot}" ne contient pas la lettre "${mystere[i]}"`);
-      idx = 0;
-    }
-    return { mot, def: m.def, idx };
+  const mots = T.mots.map((m) => ({ mot: normaliser(m.mot), def: m.def }));
+  // Pour chaque mot, toutes les positions possibles de sa lettre mystère ;
+  // on garde la combinaison qui donne la grille la plus étroite.
+  const options = mots.map((m, i) => {
+    const pos = [];
+    for (let k = 0; k < m.mot.length; k++) if (m.mot[k] === mystere[i]) pos.push(k);
+    if (pos.length === 0) console.warn(`[mots-fleches] "${m.mot}" ne contient pas "${mystere[i]}"`);
+    return pos.length ? pos : [0];
   });
-  const colonne = Math.max(...lignes.map((l) => l.idx));
-  lignes.forEach((l) => (l.debut = colonne - l.idx));
-  const largeur = Math.max(...lignes.map((l) => l.debut + l.mot.length));
-  return { lignes, colonne, largeur };
+  let meilleur = null;
+  const essayer = (i, choix) => {
+    if (i === mots.length) {
+      const col = Math.max(...choix);
+      const larg = Math.max(...mots.map((m, j) => col - choix[j] + m.mot.length));
+      if (!meilleur || larg < meilleur.larg) meilleur = { larg, choix: [...choix], col };
+      return;
+    }
+    for (const k of options[i]) { choix.push(k); essayer(i + 1, choix); choix.pop(); }
+  };
+  essayer(0, []);
+  const lignes = mots.map((m, i) => ({ ...m, idx: meilleur.choix[i], debut: meilleur.col - meilleur.choix[i] }));
+  return { lignes, colonne: meilleur.col, largeur: meilleur.larg };
 }
 
 const module = {
   id: "mots-fleches",
-  title: T.titreCorrige,
+  title: T.titre,
   cssPath: "games/01-mots-fleches/game.css",
   regleEnUnePhrase: T.regle,
   assets: [],
@@ -70,17 +79,19 @@ const module = {
       </div>`;
     const titre = c.querySelector(".mf-faute__titre");
     const bienvu = c.querySelector(".mf-faute__bienvu");
+    const avant = T.titreAvecFaute.split(" ");
+    const apres = T.titreCorrige.split(" ");
     let erreurs = 0;
-    [...T.titre].forEach((ch, i) => {
+    const boutons = avant.map((mot, i) => {
       const b = document.createElement("button");
-      b.className = "mf-faute__lettre" + (ch === " " ? " espace" : "");
-      b.textContent = ch;
-      const estFaute = ch !== T.titreCorrige[i];
+      b.className = "mf-faute__mot";
+      b.textContent = mot;
+      const estFaute = mot !== apres[i];
       b.addEventListener("click", () => {
         if (this.enPause || this.fini) return;
         if (estFaute) {
           this.api.playSound("victoire");
-          b.textContent = T.titreCorrige[i];
+          b.textContent = apres[i] || mot;
           b.classList.add("corrigee");
           bienvu.textContent = T.bienvu;
           titre.style.pointerEvents = "none";
@@ -91,14 +102,12 @@ const module = {
           void b.offsetWidth;
           b.classList.add("secoue");
           erreurs += 1;
-          // Jamais bloquée : après 3 essais, la faute se met à clignoter.
-          if (erreurs >= 3) {
-            const iFaute = [...T.titre].findIndex((x, k) => x !== T.titreCorrige[k]);
-            titre.children[iFaute]?.classList.add("indice");
-          }
+          // Jamais bloquée : au bout de 3 essais, la faute se met à clignoter.
+          if (erreurs >= 3) boutons.forEach((x, k) => avant[k] !== apres[k] && x.classList.add("indice"));
         }
       });
       titre.appendChild(b);
+      return b;
     });
   },
 
@@ -163,6 +172,8 @@ const module = {
 
     c.querySelector(".mf__indice").addEventListener("click", () => this.donnerIndice());
     this.rafraichir();
+    this.moitieDite = false;
+    this.minuteur(() => this.api.apparition("lancement"), 500);
   },
 
   rafraichir() {
@@ -217,6 +228,7 @@ const module = {
     const k = this.saisies[r].findIndex((ch, i) => ch !== mot[i]);
     if (k < 0) return;
     this.api.playSound("touche");
+    this.api.apparition("indice");
     this.saisies[r][k] = mot[k];
     this.reveles[r][k] = true;
     this.curseur = Math.min(k + 1, mot.length - 1);
@@ -230,9 +242,15 @@ const module = {
     if (this.ligneJuste(r)) {
       this.api.playSound("bol-gagne");
       if (this.grille.lignes.every((_, i) => this.ligneJuste(i))) return this.gagner();
+      const justes = this.grille.lignes.filter((_, i) => this.ligneJuste(i)).length;
+      if (!this.moitieDite && justes >= Math.ceil(this.grille.lignes.length / 2)) {
+        this.moitieDite = true;
+        this.api.apparition("moitie");
+      }
       this.minuteur(() => this.ligneSuivante(), 350);
     } else {
       this.api.playSound("erreur");
+      this.api.apparition("rate");
       this.cases[r].forEach((d) => {
         d.classList.remove("faux");
         void d.offsetWidth;

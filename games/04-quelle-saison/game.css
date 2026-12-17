@@ -2,11 +2,18 @@
 .ss__haut { display: flex; justify-content: space-between; font-weight: 700; color: var(--encre-douce); }
 .ss__score { color: var(--succes); }
 .ss__miroir-zone { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 0; }
-.ss__miroir { position: relative; height: 100%; max-height: 380px; aspect-ratio: 300 / 380; }
-.ss__decor { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 20px rgba(42,37,33,.18)); }
-.ss__tenue, .ss__tenue-ombre { transition: fill 600ms ease; }
-.ss__tenue-ombre { filter: brightness(.75); }
-.ss__pli { fill: none; stroke: rgba(0,0,0,.12); stroke-width: 3; stroke-linecap: round; }
+.ss__miroir { position: relative; height: 100%; max-height: 400px; aspect-ratio: 300 / 380; }
+.ss__glace {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #fbf7f1, #efe6d8);
+  border: 10px solid #c9a46a; box-shadow: inset 0 0 0 2px #e6cf9f, 0 10px 24px rgba(42,37,33,.2);
+}
+.ss__tenue-img {
+  position: absolute; left: 50%; bottom: -2%; width: 92%; transform: translateX(-50%);
+  object-fit: contain;
+}
+.ss__tenue-img.change { animation: tenue-change 450ms ease-out; }
+@keyframes tenue-change { from { opacity: 0; transform: translateX(-50%) scale(.97); } }
 .ss__etiquette {
   position: absolute; right: -6px; top: 14%;
   padding: 6px 12px 6px 18px; background: #fff; border-radius: 4px 8px 8px 4px;

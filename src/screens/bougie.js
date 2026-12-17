@@ -50,7 +50,7 @@ export default {
           </span></span>
           <span class="bougie__fumee"><svg viewBox="0 0 24 80" width="22" height="74"><path d="M12 78C12 78 4 62 12 50C20 38 4 24 12 12C16 6 12 2 12 0" fill="none" stroke="#8b8179" stroke-width="3" stroke-linecap="round"/></svg></span>
           <span class="bougie__meche"></span>
-          <span class="bougie__chiffres">${config.ageFinal}</span>
+          <span class="bougie__chiffres">${config.chiffreBougie}</span>
         </button>
         <div class="bougie__gateau"><span></span></div>
       </div>

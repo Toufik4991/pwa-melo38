@@ -4,7 +4,7 @@
   gap: 28px; padding: 24px; text-align: center;
 }
 .mf-faute__accroche { font-size: 17px; color: var(--encre-douce); max-width: 300px; }
-.mf-faute__titre { display: flex; flex-wrap: nowrap; justify-content: center; }
+.mf-faute__titre { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .mf-faute__lettre {
   font-family: var(--font-titre); font-size: min(44px, 10.5vw); font-weight: 700; line-height: 1.2;
   padding: 0 1px; border-radius: 8px; color: var(--encre);
@@ -74,3 +74,10 @@
 }
 .mf__touche:active { background: var(--accent-clair); transform: translateY(1px); }
 .mf__touche.effacer { max-width: 64px; flex: 1.8; background: #ddd4c7; }
+
+.mf-faute__mot {
+  font-family: var(--font-titre); font-size: min(40px, 10vw); font-weight: 700; line-height: 1.2;
+  padding: 0 4px; border-radius: 8px; color: var(--encre);
+}
+.mf-faute__mot.corrigee { color: var(--accent); animation: saute 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.mf-faute__mot.indice { animation: clignote 900ms ease-in-out infinite; }

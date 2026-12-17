@@ -13,7 +13,7 @@ const T = textes.hub;
 const JEUX = [
   {
     id: "mots-fleches",
-    titre: textes.motsFleches.titreCorrige,
+    titre: textes.motsFleches.titre,
     couleur: "#E2A93B",
     icone: `<svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M5 15h30M5 25h30M15 5v30M25 5v30" stroke="currentColor" stroke-width="2"/><path d="M8 10h4m-1.5-2 2 2-2 2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
   },
@@ -66,7 +66,7 @@ export default {
     container.innerHTML = `
       <header class="hub__tete barre-haut">
         <div>
-          <p class="hub__surtitre">${T.surtitre}</p>
+          <p class="hub__surtitre${[...T.surtitre].length <= 2 ? " emoji" : ""}">${T.surtitre}</p>
           <h1 class="titre-ecran">${config.prenom}</h1>
         </div>
         <button class="hub__menu-bouton" aria-label="${T.menu}">
@@ -76,17 +76,16 @@ export default {
 
       <section class="hub__portrait">
         <div class="hub__cadre">
-          <img class="hub__photo" src="${config.photos.hub}" alt="${config.prenom}" draggable="false" />
+          <img class="hub__photo" src="${config.photos.menu[affiche]}" alt="${config.prenom}" draggable="false" />
+          <img class="hub__photo hub__photo--suivante" alt="" draggable="false" />
         </div>
-        <div class="hub__age" aria-live="polite">
-          <span class="hub__age-nombre">${config.ageDepart + affiche}</span>
-          <span class="hub__age-unite">${T.ans}</span>
-        </div>
+        <span class="hub__gain" aria-live="polite">${T.gainAnimation}</span>
       </section>
 
       <p class="hub__consigne"></p>
 
-      <section class="hub__nuancier" aria-label="${T.nuancier}">
+      <p class="hub__jauge-titre">${T.jauge}</p>
+      <section class="hub__nuancier" aria-label="${T.jauge}">
         ${JEUX.map((j) => `<span class="hub__pastille" style="--c:${j.couleur}" data-id="${j.id}"></span>`).join("")}
       </section>
 
@@ -107,7 +106,10 @@ export default {
     `;
 
     const photo = container.querySelector(".hub__photo");
-    const ageNombre = container.querySelector(".hub__age-nombre");
+    const photoSuivante = container.querySelector(".hub__photo--suivante");
+    const gain = container.querySelector(".hub__gain");
+    // Précharge les 5 visages pour que le fondu soit instantané.
+    config.photos.menu.forEach((src) => { const i = new Image(); i.src = src; });
     const consigne = container.querySelector(".hub__consigne");
     const boutonBougie = container.querySelector(".hub__bougie");
 
@@ -115,14 +117,28 @@ export default {
     photo.addEventListener("error", () => photo.classList.add("absente"), { once: true });
 
     function majConsigne(n) {
-      consigne.textContent = n === 0 ? T.consigneDebut : n < JEUX.length ? T.consigneMilieu : T.consigneFin;
+      consigne.textContent = T.phrases[Math.min(n, T.phrases.length - 1)];
     }
 
     const ordre = s.ordreGains;
 
     function majVisuel(n, { anime = false } = {}) {
-      photo.style.transition = anime ? "filter 1600ms ease-in-out" : "none";
-      photo.style.filter = filtrePhoto(n);
+      if (anime) {
+        // fondu enchaîné vers le visage suivant, déjà un peu plus coloré
+        photoSuivante.src = config.photos.menu[n];
+        photoSuivante.style.filter = filtrePhoto(n);
+        photoSuivante.classList.remove("apparait");
+        void photoSuivante.offsetWidth;
+        photoSuivante.classList.add("apparait");
+        attendre(() => {
+          photo.src = config.photos.menu[n];
+          photo.style.filter = filtrePhoto(n);
+          photoSuivante.classList.remove("apparait");
+        }, 1300);
+      } else {
+        photo.src = config.photos.menu[n];
+        photo.style.filter = filtrePhoto(n);
+      }
       const visibles = ordre.slice(0, n);
       container.querySelectorAll(".hub__pastille").forEach((p) => {
         p.classList.toggle("pleine", visibles.includes(p.dataset.id));
@@ -141,7 +157,7 @@ export default {
 
     majVisuel(affiche);
 
-    // ── Animation « +1 couleur · +1 an » pour chaque nouveau gain ──
+    // ── Animation « +1 couleur, +1 sourire » pour chaque nouveau gain ──
     if (gagnes > dejaVues) {
       let n = dejaVues;
       const etape = () => {
@@ -150,10 +166,9 @@ export default {
         majVisuel(n, { anime: true });
         const pastille = container.querySelector(`.hub__pastille[data-id="${ordre[n - 1]}"]`);
         if (pastille) pastille.classList.add("tombe");
-        ageNombre.classList.remove("saute");
-        void ageNombre.offsetWidth;
-        ageNombre.textContent = config.ageDepart + n;
-        ageNombre.classList.add("saute");
+        gain.classList.remove("pop");
+        void gain.offsetWidth;
+        gain.classList.add("pop");
         if (n < gagnes) attendre(etape, 1800);
         else {
           state.marquerCouleursVues();

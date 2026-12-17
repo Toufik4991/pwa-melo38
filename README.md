@@ -4,39 +4,26 @@ Cadeau d'anniversaire surprise pour le **7 janvier**. Une PWA mobile, sur le mê
 
 ## Le parcours
 
-1. **Entrée : le nuancier.** Melo choisit sa couleur parmi 12 nuances façon Pantone. Cette couleur habille toute l'appli (on peut la changer depuis le menu ⋯).
-2. **Hub.** Sa photo est en noir et blanc. Chaque jeu gagné ajoute une pastille au nuancier, recolore un peu la photo et la fait vieillir d'un an : 34 → 38.
-3. **Les 4 jeux**
-   - **Mots Fléchés** : il faut d'abord corriger la faute du titre (« Flêchés »), puis remplir la grille. Le mot mystère est NUANCE.
-   - **On dit pas comme ça !** : 10 phrases, il faut taper la faute puis choisir la correction. 3 vies.
-   - **L'œil de la coloriste** : trouver la case de nuance différente, sur 15 niveaux. 3 erreurs permises.
-   - **Quelle saison es-tu ?** : son visage avec 8 tenues de couleur, « ça me va » ou « ça me va pas ». Il en faut 6 sur 8.
-4. **La bougie « 38 »** : elle souffle vraiment sur son téléphone (le micro détecte le souffle). Un tap sur la flamme marche aussi, si le micro est refusé.
-5. **La fin** : la vidéo, le message, puis le bouton « ton cadeau », qui révèle le **bon pour un massage avec son QR code**.
+1. **Entrée : le nuancier.** Melo choisit sa couleur parmi 12 nuances ; elle habille toute l'appli.
+2. **Menu.** Son visage passe de ronchon (en noir et blanc) à radieuse et couronnée (en couleur), un cran par jeu gagné. Une phrase taquine accompagne chaque étape.
+3. **Les 4 jeux**, avec ses **apparitions** : son visage surgit avec une bulle au lancement, quand elle se trompe, quand elle enchaîne…
+   - **Mots fléchés** : corriger d'abord la faute du titre (« Fotes »), puis remplir la grille. Mot mystère : BOUGIES.
+   - **On dit pas comme ça !** : un texte d'anniversaire avec 10 fautes à trouver, chacune expliquée dans un pop-up. 5 erreurs permises.
+   - **L'œil de la coloriste** : 5 niveaux faciles, puis 10 niveaux franchement durs (écart de nuance jusqu'à 1,5 %).
+   - **Quelle saison es-tu ?** : son vrai pull recoloré en 8 couleurs, « ça me va » ou pas.
+4. **La bougie** : elle souffle sur le micro (ou tape sur la flamme).
+5. **La vidéo** : un tap lance la vidéo en fondu, avec le son. Bouton « Bye » pour revenir au menu.
 
-## Ce qu'il te reste à fournir
+## Où modifier quoi
 
-Tout se règle dans **deux fichiers** :
-
-| Fichier | Quoi |
+| Fichier | Contenu |
 | --- | --- |
-| `src/config.js` | Les photos, la vidéo, le lien du massage (le QR code est généré automatiquement à partir de ce lien) |
-| `src/textes.js` | Toutes les blagues, les définitions des mots fléchés, les phrases à corriger, les tenues |
+| `src/textes.js` | Tous les textes : phrases du menu, apparitions, mots fléchés, texte à fautes, tenues… |
+| `src/config.js` | Chemin de la vidéo de fin, chiffre sur la bougie |
+| `shared/photos/png/` | Les visages détourés d'origine (pour Canva) |
+| `shared/photos/webp/` | Les mêmes en WebP, utilisés par l'appli (bien plus légers) |
 
-**Assets à déposer** (les images actuelles sont des dessins provisoires marqués « ta photo ici ») :
-
-- [ ] `shared/photos/` : un **portrait carré** pour le hub (800×800, visage centré)
-- [ ] `shared/photos/` : son **visage détouré** (PNG transparent, du haut des cheveux jusqu'au bas du cou) pour le jeu des saisons
-- [ ] `shared/video/` : la **vidéo de fin** en MP4 (H.264, verticale, moins de 15 Mo idéalement)
-- [ ] Le **lien du massage** dans `config.lienMassage`, ou une image de QR code dans `config.qrImage`
-
-Puis mets à jour les chemins dans `src/config.js`.
-
-**À personnaliser dans `textes.js` :**
-
-- [ ] Les **mots fléchés** : remplace les définitions par vos souvenirs. Seule règle : la lettre n°1 du mot mystère doit se trouver dans le mot 1, la lettre n°2 dans le mot 2, et ainsi de suite. La grille se cale toute seule.
-- [ ] Les **tenues** (`saison.tenues`, champ `vaMoi`) : elles sont pré-remplies comme si Melo était « Automne » (couleurs chaudes). Adapte-les à sa vraie carnation.
-- [ ] Glisse de **vraies phrases de la bande** dans `onDitPas.phrases` : la faute va entre crochets, et la bonne réponse se met toujours en premier dans `choix`.
+**La vidéo** : dépose-la dans `shared/video/` et indique son chemin dans `config.video`. Sans vidéo, l'écran final montre sa photo couronnée.
 
 ## Tester
 
@@ -57,6 +44,6 @@ Un dépôt public rend les photos et la vidéo accessibles à qui trouve l'adres
 
 ## Ce qui change par rapport au projet Emeline
 
-- **Une ressource manquante n'affiche plus l'écran d'erreur.** Chaque écran a son propre repli (une photo absente devient un rond neutre, une vidéo absente est remplacée par sa photo). Seules les vraies erreurs JavaScript basculent sur l'écran « Oups ».
-- La police des titres (Fraunces, licence OFL) est **embarquée** : l'appli marche aussi hors ligne.
-- Pas de musique de fond pour l'instant. Pour en ajouter, voir `MUSIQUE_PAR_ECRAN` dans `src/audio.js`.
+- Une ressource manquante n'affiche plus l'écran d'erreur : chaque écran a son repli.
+- La police des titres (Fraunces, licence OFL) est embarquée : l'appli marche hors ligne.
+- Pas de musique de fond pour l'instant (voir `MUSIQUE_PAR_ECRAN` dans `src/audio.js`).

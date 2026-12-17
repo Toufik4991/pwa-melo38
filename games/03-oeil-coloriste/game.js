@@ -7,16 +7,17 @@ const T = textes.oeil;
 const NIVEAUX = 15;
 const VIES = 3;
 
+// Niveaux 1 à 5 : faciles (échauffement). À partir du 6 : ça se corse
+// fortement — grilles plus grandes et écart de nuance minuscule.
+const GRILLES = [3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8];
 function tailleGrille(niveau) {
-  if (niveau <= 3) return 3;
-  if (niveau <= 7) return 4;
-  if (niveau <= 11) return 5;
-  return 6;
+  return GRILLES[Math.min(niveau, GRILLES.length) - 1];
 }
 
-// Écart de luminosité (points de % HSL) : 16 au niveau 1 → 4 au niveau 15.
+// Écart de luminosité (points de % HSL).
 function ecart(niveau) {
-  return 16 - ((niveau - 1) * 12) / (NIVEAUX - 1);
+  if (niveau <= 5) return 15 - (niveau - 1) * 1; // 15 → 11
+  return 5.5 - ((niveau - 6) * 4) / (NIVEAUX - 6); // 5,5 → 1,5
 }
 
 const module = {
@@ -60,7 +61,9 @@ const module = {
   },
 
   start() {
+    this.serie = 0;
     this.construireNiveau();
+    this.minuteur(() => this.api.apparition("lancement"), 400);
   },
 
   majHaut() {
@@ -85,7 +88,7 @@ const module = {
     const cote = Math.min(this.el.zone.clientWidth, this.el.zone.clientHeight, 420);
     g.style.width = g.style.height = `${cote}px`;
     g.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
-    g.style.gap = `${n >= 6 ? 5 : 7}px`;
+    g.style.gap = `${n >= 7 ? 4 : n >= 6 ? 5 : 7}px`;
     g.innerHTML = "";
     for (let i = 0; i < n * n; i++) {
       const b = document.createElement("button");
@@ -106,6 +109,9 @@ const module = {
       this.api.playSound("touche");
       b.classList.add("trouvee");
       this.niveau += 1;
+      this.serie += 1;
+      if (this.serie === 5) this.api.apparition("serie");
+      if (this.niveau === NIVEAUX) this.minuteur(() => this.api.apparition("dernier"), 500);
       if (this.niveau > NIVEAUX) {
         this.el.barre.style.width = "100%";
         this.minuteur(() => this.api.win({ texte: T.victoire }), 700);
@@ -118,7 +124,9 @@ const module = {
       caseCible.classList.add("montree");
       this.el.info.textContent = T.rate;
       this.vies -= 1;
+      this.serie = 0;
       this.majHaut();
+      if (this.vies > 0) this.api.apparition("erreur");
       if (this.vies <= 0) {
         this.minuteur(() => this.api.lose({ texte: T.defaite }), 1200);
         return;
