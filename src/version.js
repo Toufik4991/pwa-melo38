@@ -1,7 +1,7 @@
 // Numéro de version, à garder identique à version.json (mis à jour à chaque envoi).
 // Au démarrage et à chaque retour sur l'appli, on compare avec version.json en
 // ligne : si une version plus récente existe, l'appli se recharge toute seule.
-export const VERSION = "20261218-1652";
+export const VERSION = "20261218-1654";
 
 let enCours = false;
 

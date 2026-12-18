@@ -1036,3 +1036,40 @@
 /* Dans un jeu, l'étoile se met à côté du titre au lieu du badge flottant. */
 body:has(.game-shell) .stars-badge { display: none !important; }
 .stars .game-shell__titre::after { content: " 🌟"; }
+
+
+/* ═════════════ Menu : la couleur choisie en fond d'écran ═════════════ */
+
+.ecran-hub {
+  background:
+    linear-gradient(var(--accent-voile, rgba(196, 103, 63, 0.82)), var(--accent-voile, rgba(196, 103, 63, 0.82))),
+    url("../../shared/deco/fond-fete.svg") 0 0 / 300px auto repeat,
+    var(--accent);
+}
+
+.ecran-hub .hub__tete .titre-ecran,
+.ecran-hub .hub__jauge-titre {
+  color: var(--sur-accent, #fff);
+}
+
+.ecran-hub .hub__consigne,
+.ecran-hub > .legende,
+.ecran-hub .hub__phrase {
+  color: var(--sur-accent-doux, rgba(255, 255, 255, 0.85));
+}
+
+.ecran-hub .hub__pastille:not(.pleine) {
+  border-color: var(--trait-accent, rgba(255, 255, 255, 0.55));
+}
+
+.ecran-hub .hub__pastille.pleine {
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.ecran-hub .hub__bas {
+  background: linear-gradient(transparent, var(--accent) 35%);
+}
+
+.ecran-hub .hub__jeu {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}

@@ -14,7 +14,16 @@ export function appliquerCouleur(s) {
   racine.setProperty("--accent-clair", melanger(hex, "#faf6f0", 0.2));
   racine.setProperty("--accent-fond", melanger(hex, "#faf6f0", 0.1));
   racine.setProperty("--accent-fonce", melanger(hex, "#000000", 0.75));
+  // Version légèrement transparente pour le fond du menu (le motif de fête
+  // transparaît dessous), et couleur d'écriture lisible sur ce fond.
+  const [r, g, b] = hex.match(/\w\w/g).map((x) => parseInt(x, 16));
+  racine.setProperty("--accent-voile", `rgba(${r}, ${g}, ${b}, 0.82)`);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  const clair = lum > 0.62;
+  racine.setProperty("--sur-accent", clair ? "#2a2521" : "#ffffff");
+  racine.setProperty("--sur-accent-doux", clair ? "rgba(42, 37, 33, 0.72)" : "rgba(255, 255, 255, 0.85)");
+  racine.setProperty("--trait-accent", clair ? "rgba(42, 37, 33, 0.35)" : "rgba(255, 255, 255, 0.55)");
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", melanger(hex, "#faf6f0", 0.1));
+  if (meta) meta.setAttribute("content", hex);
 }
 
