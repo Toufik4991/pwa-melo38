@@ -1032,3 +1032,7 @@
 .guide-installe ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .guide-installe b { color: var(--accent-fonce); }
 .guide-installe .icone-partage { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
+
+/* Dans un jeu, l'étoile se met à côté du titre au lieu du badge flottant. */
+body:has(.game-shell) .stars-badge { display: none !important; }
+.stars .game-shell__titre::after { content: " 🌟"; }

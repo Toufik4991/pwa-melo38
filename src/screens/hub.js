@@ -35,7 +35,7 @@ const JEUX = [
     id: "saison",
     titre: textes.saison.titre,
     couleur: "#8C76C0",
-    icone: `<svg viewBox="0 0 40 40"><path d="M20 30c-8 0-13-4-13-10S12 8 20 8s13 6 13 12-5 10-13 10Z" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="15" cy="19" rx="3" ry="4" fill="currentColor"/><ellipse cx="25" cy="19" rx="3" ry="4" fill="currentColor"/><path d="M14 9 10 3M26 9l4-6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>`,
+    icone: `<svg viewBox="0 0 40 40"><path d="M8 14h24l-2 20a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2L8 14Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 17v-5a5 5 0 0 1 10 0v5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`,
   },
 ];
 

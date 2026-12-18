@@ -136,8 +136,8 @@ export default {
       dernier: { image: "oeil-lancement", phrases: ["Le plus dur. Concentre-toi."] },
     },
     saison: {
-      lancement: { image: "saison-lancement", phrases: ["Salon de relooking intergalactique : ouvert !"] },
-      erreur: { image: "saison-erreur", phrases: ["Tu t'es vue avec ça ?", "Même un Martien ferait mieux."] },
+      lancement: { image: "saison-lancement", phrases: ["La boutique ouvre ! Souris, ça vend."] },
+      erreur: { image: "saison-erreur", phrases: ["Tu t'es vue avec ça ?", "Le cercle chromatique pleure."] },
       bon: { image: "saison-bravo", phrases: ["Validé par la coloriste."] },
     },
     tous: {
@@ -208,35 +208,45 @@ export default {
     defaite: "Bon… l'œil fatigue un peu avec l'âge. C'est normal. On réessaie ?",
   },
 
-  // ── Jeu 4 : Styliste intergalactique ──────────────────────────────────
-  // Des extraterrestres viennent se faire relooker : il faut leur lancer la
-  // tenue de la couleur OPPOSÉE à leur peau sur le cercle chromatique.
+  // ── Jeu 4 : La boutique de Melo ───────────────────────────────────────
+  // Des clientes (des Melo en pull de couleur) passent au comptoir. Il faut
+  // leur donner vite le foulard qui fait ressortir leur pull : la couleur
+  // OPPOSÉE sur le cercle chromatique. Chaque cliente a une barre de patience.
   saison: {
-    titre: "Styliste intergalactique",
-    regle: "Des extraterrestres veulent un relooking ! Lance-leur la couleur opposée à leur peau (vert ↔ rouge, bleu ↔ orange, violet ↔ jaune). Vite, ils s'impatientent ! 12 clients, 3 ratés permis.",
-    habilles: "clients relookés",
-    // `oppose` = la bonne tenue pour cette couleur de peau
-    couleurs: {
-      vert: { hex: "#5DBB63", oppose: "rouge" },
-      rouge: { hex: "#E04B4B", oppose: "vert" },
-      bleu: { hex: "#3D7BD9", oppose: "orange" },
-      orange: { hex: "#F28C28", oppose: "bleu" },
-      violet: { hex: "#8E5BC9", oppose: "jaune" },
-      jaune: { hex: "#F2C531", oppose: "violet" },
-    },
-    arrivee: [
-      "Bip boop, relooke-moi !",
-      "Je viens de Mars, j'ai rien à me mettre.",
-      "Un look pour ce soir ? Vite !",
-      "On m'a dit que t'étais la meilleure.",
-      "Ma mère dit que je m'habille comme un astéroïde.",
-      "Soirée sur Saturne. Au secours.",
+    titre: "La boutique de Melo",
+    regle: "Les clientes défilent au comptoir ! Donne à chacune le foulard qui fait ressortir son pull : la couleur opposée (jaune ↔ violet, bleu ↔ orange, rose ↔ vert…). Vite, elles s'impatientent. 12 clientes, 3 mécontentes max.",
+    servies: "clientes ravies",
+    // Clientes : `fichier` = photo dans tenues/, `foulard` = la bonne réponse
+    clientes: [
+      { fichier: "moutarde", pull: "moutarde", foulard: "violet" },
+      { fichier: "rose-fluo", pull: "rose fluo", foulard: "vert" },
+      { fichier: "bleu-canard", pull: "bleu canard", foulard: "orange" },
+      { fichier: "terracotta", pull: "terracotta", foulard: "bleu" },
+      { fichier: "bleu-glacier", pull: "bleu glacier", foulard: "orange" },
+      { fichier: "vert-olive", pull: "vert olive", foulard: "framboise" },
+      { fichier: "lavande-pastel", pull: "lavande", foulard: "jaune" },
     ],
-    reussi: ["Trop stylé !", "Je me sens pousser des antennes !", "Merci la coloriste !", "Waouh, intergalactique !"],
-    rate: ["Beurk.", "C'est pire qu'avant !", "Je repars sur Pluton.", "T'es sûre de toi ?"],
-    parti: "Trop lent… il est reparti en soucoupe.",
-    victoire: "12 extraterrestres relookés. La galaxie entière veut ton numéro.",
-    defaite: "Trois clients mécontents… La galaxie va parler de toi. On réessaie ?",
+    foulards: {
+      violet: "#7B4FC0",
+      vert: "#2FA65F",
+      orange: "#F2852A",
+      bleu: "#1F6FA8",
+      framboise: "#B8336A",
+      jaune: "#EDC12F",
+    },
+    demandes: [
+      "Il me faut un foulard qui fait ressortir mon pull !",
+      "Bonjour ! Un petit foulard pour réveiller tout ça ?",
+      "J'ai un mariage samedi. Au secours.",
+      "Qu'est-ce qui irait avec ça ? Vite, je suis garée en double file.",
+      "On m'a dit que vous étiez coloriste ?",
+      "Je veux qu'on me remarque. Mais avec goût.",
+    ],
+    reussi: ["Sublime !", "Je me trouve canon.", "Je reviendrai !", "Mais quel œil !", "Je le garde sur moi."],
+    rate: ["Euh… non.", "Vous êtes sûre ?", "On dirait un drapeau.", "Je vais réfléchir… ailleurs."],
+    partie: "Trop long… elle est partie chez la concurrence.",
+    victoire: "12 clientes ravies. La boutique affiche complet.",
+    defaite: "Trois clientes mécontentes… Les avis Google vont piquer. On réessaie ?",
   },
 
   debug: {
