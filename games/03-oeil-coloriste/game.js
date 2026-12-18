@@ -9,7 +9,7 @@ const VIES = 3;
 
 // Niveaux 1 à 5 : faciles (échauffement). À partir du 6 : ça se corse
 // fortement — grilles plus grandes et écart de nuance minuscule.
-const GRILLES = [3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8];
+const GRILLES = [3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7];
 function tailleGrille(niveau) {
   return GRILLES[Math.min(niveau, GRILLES.length) - 1];
 }
@@ -17,7 +17,7 @@ function tailleGrille(niveau) {
 // Écart de luminosité (points de % HSL).
 function ecart(niveau) {
   if (niveau <= 5) return 15 - (niveau - 1) * 1; // 15 → 11
-  return 5.5 - ((niveau - 6) * 4) / (NIVEAUX - 6); // 5,5 → 1,5
+  return 7 - ((niveau - 6) * 4.5) / (NIVEAUX - 6); // 7 → 2,5 (un chouïa plus facile)
 }
 
 const module = {

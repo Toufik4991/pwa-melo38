@@ -200,7 +200,7 @@ export default {
 
   // ── Jeu 3 : L'œil de la coloriste ─────────────────────────────────────
   oeil: {
-    titre: "L'œil de la coloriste",
+    titre: "Dalto?",
     regle: "Une seule case n'a pas tout à fait la même nuance. Trouve-la ! 15 niveaux, 3 erreurs permises.",
     niveau: "Niveau",
     rate: "Raté ! C'était celle-là.",

@@ -15,7 +15,7 @@ const melanger = (t) => t.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b
 const photo = (f) => `${config.photos.dossierTenues}/${f}.${config.photos.ext}`;
 
 // Patience (ms) selon le nombre de clientes déjà servies.
-const patience = (n) => Math.max(2600, 7200 - n * 400);
+const patience = (n) => Math.max(5200, 14400 - n * 800); // 2× plus de temps
 
 function svgFoulardPlie(c) {
   return `<svg viewBox="0 0 70 50" aria-hidden="true">
