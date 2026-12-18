@@ -169,8 +169,12 @@
   padding-top: calc(env(safe-area-inset-top) + 20px);
 }
 
+.hub__tete { align-items: center; }
+.hub__tete-centre { flex: 1; text-align: center; }
+.hub__tete-cale { width: 44px; flex-shrink: 0; }
+
 .hub__tete .titre-ecran {
-  font-size: 42px;
+  font-size: 48px;
   color: var(--accent-fonce);
 }
 
@@ -997,8 +1001,9 @@
 
 .stars-badge {
   position: fixed;
-  right: 10px;
-  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top) + 4px);
   z-index: 550;
   padding: 3px 9px;
   border-radius: 999px;

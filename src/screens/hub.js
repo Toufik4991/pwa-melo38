@@ -67,8 +67,8 @@ export default {
 
     container.innerHTML = `
       <header class="hub__tete barre-haut">
-        <div>
-          <p class="hub__surtitre${[...T.surtitre].length <= 2 ? " emoji" : ""}">${T.surtitre}</p>
+        <span class="hub__tete-cale" aria-hidden="true"></span>
+        <div class="hub__tete-centre">
           <h1 class="titre-ecran hub__titre">${config.chiffreBougie}<span class="hub__titre-emoji">🥳</span></h1>
         </div>
         <button class="hub__menu-bouton" aria-label="${T.menu}">
