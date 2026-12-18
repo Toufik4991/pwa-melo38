@@ -6,6 +6,7 @@ import audio from "./audio.js";
 import gameShell from "./game-shell.js";
 import pwaInstall from "./pwa-install.js";
 import stars from "./stars.js";
+import { verifierMiseAJour } from "./version.js";
 import rotate from "./screens/rotate.js";
 import errorScreen, { installerGestionnaireGlobal } from "./screens/error.js";
 import entree from "./screens/entree.js";
@@ -76,6 +77,10 @@ function demarrer() {
   enregistrerServiceWorker();
   debug.initialiser({ router, state, gameShell });
   router.demarrer(state.get().couleur ? "hub" : "entree");
+  verifierMiseAJour();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") verifierMiseAJour();
+  });
 }
 
 if (document.readyState === "loading") {

@@ -7,6 +7,7 @@ import config from "../config.js";
 import pwaInstall from "../pwa-install.js";
 import audio from "../audio.js";
 import stars from "../stars.js";
+import { VERSION } from "../version.js";
 import { lancerConfettis } from "../confettis.js";
 
 const T = textes.hub;
@@ -311,5 +312,10 @@ function ouvrirMenu(container, router) {
   });
 
   ajouter(T.fermer, fermer, "bouton-principal");
+  const v = document.createElement("p");
+  v.className = "legende";
+  v.style.cssText = "text-align:center;opacity:.5;font-size:11px";
+  v.textContent = `version ${VERSION}`;
+  feuille.appendChild(v);
   container.appendChild(voile);
 }

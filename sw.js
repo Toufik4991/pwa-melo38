@@ -12,7 +12,7 @@
 // mises à jour). Réseau d'abord garantit la dernière version dès qu'il y a
 // une connexion, et le cache ne sert que de secours hors ligne.
 
-const CACHE_VERSION = "melo-v6";
+const CACHE_VERSION = "melo-v7";
 
 // Précache : le cœur de l'app + les 4 jeux (tout est léger, pas d'assets lourds).
 const PRECACHE_URLS = [
@@ -25,6 +25,7 @@ const PRECACHE_URLS = [
   "./src/apparition.js",
   "./src/couleur.js",
   "./src/stars.js",
+  "./src/version.js",
   "./src/confettis.js",
   "./shared/deco/fond-fete.svg",
   "./src/router.js",
