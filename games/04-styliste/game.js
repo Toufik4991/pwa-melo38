@@ -151,6 +151,7 @@ const module = {
       const b = document.createElement("button");
       b.className = "sty__choix";
       b.dataset.couleur = nom;
+      if (nom === bonne) b.dataset.reponse = "";
       b.setAttribute("aria-label", `Tenue ${nom}`);
       b.innerHTML = `${svgTshirt(T.couleurs[nom].hex)}<span>${nom}</span>`;
       b.addEventListener("click", () => this.lancer(nom, b));

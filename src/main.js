@@ -5,6 +5,7 @@ import state from "./state.js";
 import audio from "./audio.js";
 import gameShell from "./game-shell.js";
 import pwaInstall from "./pwa-install.js";
+import stars from "./stars.js";
 import rotate from "./screens/rotate.js";
 import errorScreen, { installerGestionnaireGlobal } from "./screens/error.js";
 import entree from "./screens/entree.js";
@@ -70,6 +71,7 @@ function demarrer() {
   rotate.initialiser();
   installerGestionnaireGlobal(router);
   pwaInstall.installerEcouteur();
+  stars.appliquer();
   enregistrerEcrans();
   enregistrerServiceWorker();
   debug.initialiser({ router, state, gameShell });

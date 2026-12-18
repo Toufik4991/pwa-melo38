@@ -93,6 +93,7 @@ const module = {
     for (let i = 0; i < n * n; i++) {
       const b = document.createElement("button");
       b.className = "oeil__case";
+      if (i === this.cible) b.dataset.reponse = "";
       b.style.background = i === this.cible ? intrus : base;
       b.style.animationDelay = `${(i % n) * 25 + Math.floor(i / n) * 25}ms`;
       b.addEventListener("click", () => this.choisir(i, b));

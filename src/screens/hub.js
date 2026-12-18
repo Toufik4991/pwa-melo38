@@ -6,6 +6,7 @@ import textes from "../textes.js";
 import config from "../config.js";
 import pwaInstall from "../pwa-install.js";
 import audio from "../audio.js";
+import stars from "../stars.js";
 import { lancerConfettis } from "../confettis.js";
 
 const T = textes.hub;
@@ -68,7 +69,7 @@ export default {
       <header class="hub__tete barre-haut">
         <div>
           <p class="hub__surtitre${[...T.surtitre].length <= 2 ? " emoji" : ""}">${T.surtitre}</p>
-          <h1 class="titre-ecran hub__titre">${config.prenom} <span class="hub__titre-emoji">🥳</span></h1>
+          <h1 class="titre-ecran hub__titre">${config.chiffreBougie}<span class="hub__titre-emoji">🥳</span></h1>
         </div>
         <button class="hub__menu-bouton" aria-label="${T.menu}">
           <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
@@ -243,18 +244,54 @@ function ouvrirMenu(container, router) {
 
   ajouter(`🎨 ${T.changerCouleur}`, () => { fermer(); router.go("entree"); });
 
-  if (pwaInstall.peutProposerInstallation()) {
+  if (!pwaInstall.estInstallee()) {
     ajouter(`📲 ${T.installer}`, async (b) => {
       const r = await pwaInstall.proposerInstallation();
-      if (r === "instructions-ios") {
-        const p = document.createElement("p");
-        p.className = "legende";
-        p.style.textAlign = "center";
-        p.textContent = T.instructionsIOS;
-        b.after(p);
-      }
+      if (r === "prompt") return;
+      if (b.nextElementSibling?.classList.contains("guide-installe")) return;
+      b.after(pwaInstall.guide(r));
     });
   }
+
+  ajouter(`🌟 ${T.stars}`, (b) => {
+    if (b.nextElementSibling?.classList.contains("feuille__stars-zone")) return;
+    const zone = document.createElement("div");
+    zone.className = "feuille__stars-zone";
+    zone.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    const info = document.createElement("p");
+    info.className = "legende";
+    info.style.textAlign = "center";
+    if (stars.estActif()) {
+      info.textContent = T.starsActif;
+      const off = document.createElement("button");
+      off.className = "bouton-secondaire";
+      off.textContent = T.starsDesactiver;
+      off.addEventListener("click", () => { stars.regler(false); zone.remove(); });
+      zone.append(info, off);
+    } else {
+      const ligne = document.createElement("form");
+      ligne.className = "feuille__stars";
+      ligne.innerHTML = `<input type="password" autocomplete="off" autocapitalize="none" placeholder="${T.starsDemande}" aria-label="${T.starsDemande}"/>
+        <button class="bouton-principal" type="submit">${T.starsValider}</button>`;
+      const champ = ligne.querySelector("input");
+      ligne.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (champ.value.trim().toLowerCase() === T.starsCode) {
+          stars.regler(true);
+          sfx("victoire");
+          info.textContent = T.starsActif;
+          ligne.remove();
+        } else {
+          sfx("erreur");
+          info.textContent = T.starsFaux;
+          champ.value = "";
+        }
+      });
+      zone.append(ligne, info);
+      setTimeout(() => champ.focus(), 50);
+    }
+    b.after(zone);
+  });
 
   ajouter(`↺ ${T.reinitialiser}`, (b) => {
     const p = document.createElement("p");

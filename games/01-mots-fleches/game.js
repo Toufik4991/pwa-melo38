@@ -87,6 +87,7 @@ const module = {
       b.className = "mf-faute__mot";
       b.textContent = mot;
       const estFaute = mot !== apres[i];
+      if (estFaute) b.dataset.reponse = "";
       b.addEventListener("click", () => {
         if (this.enPause || this.fini) return;
         if (estFaute) {
@@ -142,6 +143,7 @@ const module = {
         } else {
           div.className = "mf__case" + (col === colonne ? " mystere" : "");
           if (k === 0) div.dataset.num = r + 1;
+          div.dataset.sol = l.mot[k];
           div.addEventListener("click", () => {
             if (this.enPause || this.fini) return;
             this.api.playSound("tap");

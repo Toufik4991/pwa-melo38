@@ -945,3 +945,85 @@
     url("../../shared/deco/fond-fete.svg") 0 0 / 300px auto repeat,
     var(--accent-fond);
 }
+
+/* ═════════════ Mode Stars : réponses au surligneur rouge ═════════════ */
+
+.stars [data-reponse],
+.stars .odp__mot[data-faute]:not(.corrige) {
+  background-image: linear-gradient(104deg, rgba(235, 40, 50, 0) 2%, rgba(235, 40, 50, 0.55) 6%, rgba(235, 40, 50, 0.45) 92%, rgba(235, 40, 50, 0) 98%) !important;
+  box-shadow: 0 0 0 3px #e8283a !important;
+  border-radius: 6px;
+}
+
+.stars .oeil__case[data-reponse] {
+  background-image: none !important;
+  box-shadow: 0 0 0 4px #e8283a, inset 0 0 0 3px #fff !important;
+}
+
+.stars .mf__case[data-sol]:empty::after {
+  content: attr(data-sol);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #e8283a;
+  opacity: 0.75;
+}
+
+.feuille__stars {
+  display: flex;
+  gap: 8px;
+}
+
+.feuille__stars input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 2px solid var(--trait);
+  border-radius: var(--r-rond, 999px);
+  font: inherit;
+  font-size: 17px;
+  background: #fff;
+}
+
+.feuille__stars button {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 20px;
+}
+
+.stars-badge {
+  position: fixed;
+  right: 10px;
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  z-index: 550;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e8283a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+  display: none;
+}
+
+.stars .stars-badge { display: block; }
+
+/* Guide « écran d'accueil » */
+.guide-installe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--accent-fond);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.guide-installe ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.guide-installe b { color: var(--accent-fonce); }
+.guide-installe .icone-partage { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
