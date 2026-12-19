@@ -771,7 +771,8 @@
   justify-content: center;
 }
 
-.fin__video,
+.fin__video-el,
+.fin__gif,
 .fin__photo {
   width: 100%;
   height: 100%;
@@ -843,7 +844,7 @@
 
 .apparition {
   position: fixed;
-  bottom: calc(env(safe-area-inset-bottom) + 90px);
+  top: 34%; /* au milieu : ne cache plus le clavier ni les boutons du bas */
   z-index: 500;
   display: flex;
   align-items: flex-end;
@@ -1072,4 +1073,23 @@ body:has(.game-shell) .stars-badge { display: none !important; }
 
 .ecran-hub .hub__jeu {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+.fin__gif {
+  max-width: 92vw;
+  max-height: 62vh;
+  width: auto;
+  height: auto;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.fin__boutons { display: flex; gap: 10px; width: 100%; justify-content: center; }
+.fin__boutons button { flex: 1; max-width: 220px; }
+.fin__boutons button[hidden] { display: none !important; }
+
+/* Dalto? : la grille est au milieu, l'apparition reste en bas (pas de clavier). */
+.apparition[data-jeu="oeil"] {
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
 }

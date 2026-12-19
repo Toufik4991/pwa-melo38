@@ -19,4 +19,10 @@ export default {
   // l'écran affichera sa photo couronnée à la place.
   video: "",
   posterVideo: "",
+
+  // GIF affiché juste après la bougie, avec la musique d'anniversaire.
+  // Dépose-le dans shared/fin/ et mets son chemin ici, ex.
+  // "shared/fin/anniversaire.gif". Vide = sa photo radieuse à la place.
+  gif: "",
+  musiqueAnniversaire: "shared/audio/joyeux-anniversaire.mp3",
 };

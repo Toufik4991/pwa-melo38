@@ -213,7 +213,13 @@ const VOLUME_MUSIQUE = 0.35;
 // Musiques de fond : aucune pour l'instant (silence assumé). Pour en
 // ajouter, dépose un mp3 dans shared/audio/ et associe-le ici à un écran,
 // par ex. hub: "shared/audio/musique-hub.mp3".
-const MUSIQUE_PAR_ECRAN = {};
+const JEUX_MUSIQUE = "shared/audio/musique-jeux.mp3";
+const MUSIQUE_PAR_ECRAN = {
+  "mots-fleches": JEUX_MUSIQUE,
+  "on-dit-pas": JEUX_MUSIQUE,
+  oeil: JEUX_MUSIQUE,
+  saison: JEUX_MUSIQUE,
+};
 
 // ⚠️ arreterMusique() ne FAIT QUE mettre en pause, sans jeter l'élément :
 // le hub et les jeux 1-4 réutilisent la même boucle (aucune piste dédiée

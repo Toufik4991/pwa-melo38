@@ -12,7 +12,7 @@
 // mises à jour). Réseau d'abord garantit la dernière version dès qu'il y a
 // une connexion, et le cache ne sert que de secours hors ligne.
 
-const CACHE_VERSION = "melo-v9";
+const CACHE_VERSION = "melo-v10";
 
 // Précache : le cœur de l'app + les 4 jeux (tout est léger, pas d'assets lourds).
 const PRECACHE_URLS = [
@@ -84,6 +84,9 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Sons et vidéos : laissés au navigateur (lecture par morceaux, que Safari
+  // gère mal à travers un service worker).
+  if (/\.(mp3|mp4|m4a|mov|webm)(\?|$)/i.test(event.request.url)) return;
 
   event.respondWith(
     // ⚠️ Trouvé au test (26/08/2026) : fetch(event.request) tout court reste

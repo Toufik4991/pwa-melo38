@@ -12,6 +12,7 @@ const DUREE_MS = 2600;
 let el = null;
 let minuteur = null;
 let cote = 0; // alterne gauche / droite pour varier
+const dernieres = {}; // dernière phrase montrée par moment
 
 function cheminImage(nom) {
   return `${config.photos.dossierApparitions}/${nom}.${config.photos.ext}`;
@@ -37,7 +38,12 @@ function montrer(jeuId, moment, { imageParDefaut = null } = {}) {
     (textes.apparitions[jeuId] && textes.apparitions[jeuId][moment]) ||
     (textes.apparitions.tous && textes.apparitions.tous[moment]);
   if (!def || !def.phrases || def.phrases.length === 0) return;
-  const phrase = def.phrases[Math.floor(Math.random() * def.phrases.length)];
+  // au hasard, mais jamais deux fois de suite la même phrase
+  const cle = `${jeuId}/${moment}`;
+  let choix = def.phrases.filter((p) => p !== dernieres[cle]);
+  if (choix.length === 0) choix = def.phrases;
+  const phrase = choix[Math.floor(Math.random() * choix.length)];
+  dernieres[cle] = phrase;
   const image = def.image || imageParDefaut;
 
   cacher();
@@ -45,6 +51,7 @@ function montrer(jeuId, moment, { imageParDefaut = null } = {}) {
   const div = document.createElement("div");
   div.className = `apparition apparition--${cote ? "droite" : "gauche"}`;
   div.setAttribute("aria-live", "polite");
+  div.dataset.jeu = jeuId;
   div.innerHTML = `
     ${image ? `<img class="apparition__visage" src="${cheminImage(image)}" alt="" />` : ""}
     <p class="apparition__bulle"></p>`;

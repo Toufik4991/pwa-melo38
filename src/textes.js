@@ -77,6 +77,8 @@ export default {
     message: "Bon anniversaire Melo",
     bye: "Bye",
     revoir: "Touche la vidéo pour la revoir",
+    voirVideo: "▶ Ta surprise",
+    musique: "🎵 Encore !",
   },
 
   // ── Commun ────────────────────────────────────────────────────────────
@@ -115,34 +117,105 @@ export default {
   // Plusieurs phrases possibles par moment : l'appli en tire une au hasard.
   // Les images sont dans shared/photos/png/apparitions/.
   apparitions: {
+    // Une phrase est tirée au hasard à chaque apparition (jamais deux fois
+    // de suite la même). Ajoute, enlève ou réécris librement.
     "mots-fleches": {
-      lancement: { image: "mf-lancement", phrases: ["Un stylo, un café, c'est parti."] },
-      rate: { image: "odp-lancement", phrases: ["Mmmh.... Relis la définition"] },
-      indice: { image: "odp-lancement", phrases: ["👀"] },
-      moitie: { image: "mf-bravo", phrases: ["À mi-chemin, championne."] },
+      lancement: { image: "mf-lancement", phrases: [
+        "Un stylo, un café, c'est parti.",
+        "Comme le dimanche matin, mais sans le journal.",
+        "Lunettes sur le nez ? On y va.",
+        "Le cruciverbiste qui sommeille en toi est réveillé ?",
+      ] },
+      rate: { image: "odp-lancement", phrases: [
+        "Mmmh.... Relis la définition",
+        "Ce mot n'existe pas. Même au Scrabble.",
+        "Presque. Enfin… non.",
+        "Tu inventes des mots maintenant ?",
+        "Compte les cases, ça aide.",
+      ] },
+      indice: { image: "odp-lancement", phrases: ["👀", "Regarde bien…", "Elle est là, juste sous tes yeux."] },
+      moitie: { image: "mf-bravo", phrases: [
+        "À mi-chemin, championne.",
+        "La moitié ! Le reste, c'est du gâteau.",
+        "Ça sent les bougies…",
+      ] },
     },
     "on-dit-pas": {
-      lancement: { image: "odp-lancement", phrases: ["Sortez une feuille."] },
-      erreur: { image: "odp-erreur", phrases: ["Ah bah bravo"] },
-      serie: { image: "odp-bravo", phrases: ["La prof est fière."] },
-      moitie: { image: "odp-bravo", phrases: ["Encore 5 copies à corriger."] },
+      lancement: { image: "odp-lancement", phrases: [
+        "Sortez une feuille.",
+        "Stylo rouge en main ?",
+        "Interro surprise !",
+        "Bescherelle autorisé.",
+      ] },
+      erreur: { image: "odp-erreur", phrases: [
+        "Ah bah bravo",
+        "Ça, c'était juste. Grosse honte.",
+        "Tu corriges les gens corrects, maintenant ?",
+        "Zéro pointé sur celle-là.",
+        "Relis-toi, mademoiselle.",
+      ] },
+      serie: { image: "odp-bravo", phrases: [
+        "La prof est fière.",
+        "Rien ne t'échappe.",
+        "Académie française, prépare un fauteuil.",
+        "Bon point !",
+      ] },
+      moitie: { image: "odp-bravo", phrases: [
+        "Encore 5 copies à corriger.",
+        "La moitié des fautes sont tombées.",
+        "Plus que 5. Tu les sens ?",
+      ] },
     },
     oeil: {
-      lancement: { image: "oeil-lancement", phrases: ["Ouvre grand les yeux."] },
-      erreur: { image: "oeil-erreur", phrases: ["Lunettes, peut-être ?", "Oh une daltonienne 🌝"] },
+      lancement: { image: "oeil-lancement", phrases: [
+        "Ouvre grand les yeux.",
+        "Monte la luminosité, ça va piquer.",
+        "Les coloristes ne clignent pas des yeux.",
+      ] },
+      erreur: { image: "oeil-erreur", phrases: [
+        "Lunettes, peut-être ?",
+        "Oh une daltonienne 🌝",
+        "Les cases se moquent de toi.",
+        "C'est pas celle-là, mais l'intention y est.",
+        "Essuie tes lunettes et recommence.",
+      ] },
       // 3e erreur = partie perdue
       defaite: { image: "oeil-erreur", phrases: ["Oh une daltonienne 🌝"] },
-      serie: { image: "oeil-bravo", phrases: ["Œil de lynx confirmé."] },
-      dernier: { image: "oeil-lancement", phrases: ["Le plus dur. Concentre-toi."] },
+      serie: { image: "oeil-bravo", phrases: [
+        "Œil de lynx confirmé.",
+        "Pantone t'appelle.",
+        "Personne ne voit ça. Sauf toi.",
+        "Coloriste diplômée, ou presque.",
+      ] },
+      dernier: { image: "oeil-lancement", phrases: ["Le plus dur. Concentre-toi.", "Dernier niveau. Respire."] },
     },
     saison: {
-      lancement: { image: "saison-lancement", phrases: ["La boutique ouvre ! Souris, ça vend."] },
-      erreur: { image: "saison-erreur", phrases: ["Tu t'es vue avec ça ?", "Le cercle chromatique pleure."] },
-      bon: { image: "saison-bravo", phrases: ["Validé par la coloriste."] },
+      lancement: { image: "saison-lancement", phrases: [
+        "La boutique ouvre ! Souris, ça vend.",
+        "Première cliente en approche !",
+        "Rideau levé, foulards repassés.",
+      ] },
+      erreur: { image: "saison-erreur", phrases: [
+        "Tu t'es vue avec ça ?",
+        "Le cercle chromatique pleure.",
+        "Elle va le rendre, c'est sûr.",
+        "Remboursée, la cliente.",
+        "Même ta mère n'oserait pas.",
+      ] },
+      bon: { image: "saison-bravo", phrases: [
+        "Validé par la coloriste.",
+        "Vendu !",
+        "Elle va faire des jalouses.",
+        "Le chiffre d'affaires explose.",
+      ] },
     },
     tous: {
-      victoire: { phrases: ["Trop forte."] },
-      defaite: { image: "../bonus-defaite", phrases: ["On réessaie, ça arrive aux meilleures."] },
+      victoire: { phrases: ["Trop forte.", "Évidemment.", "Facile pour toi.", "Une couleur de plus !"] },
+      defaite: { image: "../bonus-defaite", phrases: [
+        "On réessaie, ça arrive aux meilleures.",
+        "Allez, une revanche.",
+        "Même pas mal. On recommence ?",
+      ] },
     },
   },
 

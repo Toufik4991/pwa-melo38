@@ -7,17 +7,18 @@ const T = textes.oeil;
 const NIVEAUX = 15;
 const VIES = 3;
 
-// Niveaux 1 à 5 : faciles (échauffement). À partir du 6 : ça se corse
-// fortement — grilles plus grandes et écart de nuance minuscule.
-const GRILLES = [3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7];
+// La difficulté monte un peu à chaque niveau : grilles plus grandes et
+// nuances de plus en plus proches.
+const GRILLES = [3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7];
 function tailleGrille(niveau) {
   return GRILLES[Math.min(niveau, GRILLES.length) - 1];
 }
 
 // Écart de luminosité (points de % HSL).
 function ecart(niveau) {
-  if (niveau <= 5) return 15 - (niveau - 1) * 1; // 15 → 11
-  return 7 - ((niveau - 6) * 4.5) / (NIVEAUX - 6); // 7 → 2,5 (un chouïa plus facile)
+  // Difficulté qui monte régulièrement, sans palier : 12 au niveau 1,
+  // 3 au niveau 15 (chaque niveau réduit l'écart d'environ 9 %).
+  return 12 * Math.pow(3 / 12, (niveau - 1) / (NIVEAUX - 1));
 }
 
 const module = {
